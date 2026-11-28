@@ -59,6 +59,7 @@ Ej: <i>"Tengo 3 camiones de soja en Casilda para Timbúes"</i></div>
       <button>3 camiones de soja en Casilda para Timbúes</button>
       <button>2 camiones de trigo desde Marcos Juárez a San Lorenzo</button>
       <button>1 camión de maíz en Venado Tuerto para Arroyo Seco</button>
+      <button data-simular="lluvia" style="border-color:#b23a2a;color:#b23a2a">🌧️ Simular lluvia de 40 mm (Casilda)</button>
     </div>
     <form id="f"><input id="txt" placeholder="Escribí como en WhatsApp…" autocomplete="off"><button>Enviar</button></form>
   </section>
@@ -103,21 +104,21 @@ function dibujar(r){
     ${r.ahorroHoras>0?`<div class="fila"><span>Camión parado evitado</span><b>${r.ahorroHoras} h</b></div>`:''}
     <div class="lluvia">${dias.map((x,i)=>`<div class="${i>3?'fut':''}" style="height:${Math.max(2,x.mm/max*46)}px" title="${x.fecha}: ${x.mm} mm"></div>`).join('')}</div>
     <div class="lluvia-eje">${dias.map((x,i)=>`<span>${i===3?'hoy':x.fecha.slice(8)}</span>`).join('')}</div>
-    <div class="nota">Lluvia: Open-Meteo (real). Espera en terminal: estimación.</div>`;
+    <div class="nota">${r.clima.simulado?'⚠️ Escenario simulado (40 mm ayer).':'Lluvia: Open-Meteo (real).'} Espera en terminal: estimación.</div>`;
 }
-async function enviar(texto){
+async function enviar(texto, simular){
   if(!texto.trim())return;
   burbuja(texto,'yo');
   const b=burbuja('Consultando lluvia y caminos…','bot');
   try{
-    const r=await fetch('/api/consulta?mensaje='+encodeURIComponent(texto));
+    const r=await fetch('/api/consulta?mensaje='+encodeURIComponent(texto)+(simular?'&simular='+simular:''));
     const j=await r.json();
     if(!r.ok){ b.innerHTML=wa(j.error||'No entendí el mensaje.'); return; }
     b.innerHTML=wa(j.texto); dibujar(j);
   }catch(e){ b.textContent='No pude consultar ahora. Probá de nuevo.'; }
 }
 document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const t=document.getElementById('txt');enviar(t.value);t.value='';});
-document.querySelectorAll('.ejemplos button').forEach(btn=>btn.addEventListener('click',()=>enviar(btn.textContent)));
+document.querySelectorAll('.ejemplos button').forEach(btn=>btn.addEventListener('click',()=>btn.dataset.simular ? enviar('3 camiones de soja en Casilda para Timbúes', btn.dataset.simular) : enviar(btn.textContent)));
 </script>
 </body>
 </html>

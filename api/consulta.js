@@ -9,7 +9,7 @@ export default async function handler(req, res) {
     if (!p.origen) {
       return res.status(400).json({ error: "No encontré la localidad de origen en el mensaje." });
     }
-    const r = await recomendar(p);
+    const r = await recomendar({ ...p, simular: req.query.simular || null });
     res.status(200).json({ ...r, texto: textoWhatsApp(r) });
   } catch (e) {
     res.status(500).json({ error: e.message });
