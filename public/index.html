@@ -205,14 +205,12 @@
   <nav><span class="marca">Cosecha Ruta <span style="font-weight:400;color:var(--muted);font-size:13px;margin-left:6px">con Andrómeda Core</span></span><span id="actualizado">Gran Rosario</span></nav>
 
   <div class="tabs" id="tabs">
-    <button data-v="campo"><span class="tn">01</span>Tu campo</button>
-    <button class="activa" data-v="puerto"><span class="tn">02</span>Llegar al puerto</button>
-    <button data-v="maquinaria"><span class="tn">03</span>Alquilar maquinaria</button>
-    <button data-v="dronv"><span class="tn">04</span>Repuesto por dron</button>
-    <button data-v="vuelta"><span class="tn">05</span>Carga de vuelta</button>
+    <button class="activa" data-v="maquinaria"><span class="tn">01</span>Alquilar maquinaria</button>
+    <button data-v="vuelta"><span class="tn">02</span>Camiones y carga de vuelta</button>
+    <button data-v="puerto"><span class="tn">03</span>Llegar al puerto</button>
   </div>
 
-  <div class="vista activa" id="v-puerto">
+  <div class="vista" id="v-puerto">
   <h1 class="titulo">¿Llegás a tu cupo?</h1>
   <p class="bajada">Cruzamos la lluvia de tu zona, el estado de los puertos y tu turno del STOP para decirte cuándo sacar el camión del lote.</p>
   <ol class="pasos"><li><b>Contanos tu viaje</b> en una frase.</li><li><b>Leemos datos reales</b> de lluvia, puertos y precios.</li><li><b>Te decimos qué hacer</b>, y te avisamos si cambia.</li></ol>
@@ -267,17 +265,7 @@
   </div>
 
   </div>
-  <div class="vista" id="v-campo">
-    <h1 class="titulo">El agua de tu lote, vista desde el espacio.</h1>
-    <p class="bajada">Con el radar de la NASA (OPERA DSWx-S1, derivado de Sentinel-1) medimos qué parte de cada lote está bajo agua, aunque haya nubes. Ese dato decide todo lo demás: si sale el camión, si conviene reprogramar el cupo, embolsar o mandar el dron.</p>
-    <ol class="pasos"><li><b>El radar mide</b> el agua de tu lote en cada pasada, cada 6 a 12 días.</li><li><b>Cosecha Ruta decide</b>: sacar el camión, reprogramar el cupo, embolsar o pulverizar.</li><li><b>Te avisa por WhatsApp</b> y gestiona la máquina o el turno.</li></ol>
-    <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden">
-      <iframe src="/napa/index.html" title="Napa: agua por lote con radar de la NASA" style="width:100%;height:640px;border:0;display:block" loading="lazy"></iframe>
-    </div>
-    <div class="acciones"><a href="/napa/index.html" target="_blank" style="color:var(--ink);font-size:14px">Abrir el visor completo ↗</a><small>Tocá un punto del mapa para ver la constancia de ese campo con datos de la NASA.</small></div>
-  </div>
-
-  <div class="vista" id="v-maquinaria">
+  <div class="vista activa" id="v-maquinaria">
     <h1 class="titulo">La máquina que necesitás, a pocos kilómetros.</h1>
     <p class="bajada">Contratistas y productores publican su maquinaria libre. Vos la encontrás por cercanía y fecha, la reservás y cerrás por WhatsApp. Como Hello Tractor, pensado para la zona núcleo.</p>
     <div class="chips" id="mChips">
@@ -312,29 +300,6 @@
     </section>
   </div>
 
-  <div class="vista" id="v-dronv">
-    <section id="dron">
-      <h1 class="titulo">El repuesto, volando.</h1>
-      <p class="bajada">Si la cosechadora se rompe en plena cosecha, cada hora parada cuesta. Inspirado en Zipline: el repuesto llega por aire en vez de esperar una camioneta.</p>
-      <div class="dron-form">
-        Necesito <select id="pieza">
-          <option value="0.9">un rodamiento (0,9 kg)</option>
-          <option value="1.2">una correa de cosechadora (1,2 kg)</option>
-          <option value="0.4">un sensor de rendimiento (0,4 kg)</option>
-          <option value="0.6">un filtro de aceite (0,6 kg)</option>
-          <option value="3.5">una cadena de embocador (3,5 kg)</option>
-        </select> en mi lote de <b id="loteNom">Casilda</b>, desde un proveedor en <select id="hub"></select>.
-      </div>
-      <div class="comparar">
-        <div><div class="t" style="font-size:12px;color:var(--muted)">Por dron</div><div class="v num" id="tDron" style="font-size:28px;font-weight:500;margin:6px 0 4px">—</div><div class="s" id="tDronS" style="font-size:12px;color:var(--muted);line-height:1.45"></div></div>
-        <div><div class="t" style="font-size:12px;color:var(--muted)">Por camioneta</div><div class="v num" id="tAuto" style="font-size:28px;font-weight:500;margin:6px 0 4px">—</div><div class="s" id="tAutoS" style="font-size:12px;color:var(--muted);line-height:1.45"></div></div>
-      </div>
-      <p class="det" id="dronVeredicto" style="margin:16px 0 0;line-height:1.6"></p>
-      <div class="acciones" style="margin-top:16px"><button class="btn2" id="enviarDron">Simular envío</button><small id="dronNota"></small></div>
-      <div id="mapaDron"></div>
-    </section>
-  </div>
-
   <div class="vista" id="v-vuelta">
     <h1 class="titulo">El camión ya tiene ruta. Encontrémosle carga.</h1>
     <p class="bajada">Cuando tu camión descarga en el puerto, buscamos cargas compatibles para el regreso. Comparamos desvío, horario, tipo de equipo y limpieza, y el transportista decide. Si una carga le hace perder su próximo viaje, la recomendación es volver directo.</p>
@@ -353,8 +318,7 @@
     Precios: <a href="https://www.bcr.com.ar/es/mercados/mercado-de-granos/cotizaciones/cotizaciones-locales-0" target="_blank">Cámara Arbitral de Cereales de Rosario</a>.
     Flete: tarifa orientativa Fetra (feb-2026), ajustada por distancia.
     Humedad del suelo: <a href="https://earthdata.nasa.gov/gibs" target="_blank">NASA SMAP</a>.
-    Agua por lote: módulo Napa (NASA OPERA DSWx-S1), desarrollado por Candela Lagar para el NASA Space Apps Challenge 2026 e integrado hoy. Carga de vuelta: Andrómeda Core (Franco Ledesma), datos simulados. Maquinaria: publicada por los propios usuarios (base de datos en vivo). Dron: parámetros de referencia de Zipline (101 km/h de crucero, hasta 1,75 kg de carga, 160 km ida y vuelta); viento actual de Open-Meteo. Operar drones fuera de la vista requiere autorización de la ANAC.
-    El estado del camino, el horario de salida y los tiempos de entrega son estimaciones propias.<br>
+    Carga de vuelta: Andrómeda Core (Franco Ledesma), datos simulados. Maquinaria: publicada por los propios usuarios (base de datos en vivo).<br>
     Aleph Hackathon Rosario · 28 de noviembre de 2026.
   </footer>
 </div>
@@ -368,7 +332,6 @@
     <button>Tengo cupo mañana de 6 a 8 en Timbúes, 3 camiones de soja desde Casilda</button>
     <button>Busco cosechadora cerca de Firmat</button>
     <button>Publico cosechadora en Arequito, Servicios Rossi, u$s 80/ha</button>
-    <button>Necesito una correa en Casilda desde Rosario</button>
   </div>
   <form id="waF"><input id="waT" placeholder="Escribí un mensaje" autocomplete="off"><button>Enviar</button></form>
 </div>
@@ -468,7 +431,8 @@ async function analizar(){
   $('main').classList.remove('cargando');
 }
 
-// ================= Repuesto urgente por dron (inspirado en Zipline) =================
+// ================= (módulo dron desactivado en la interfaz) =================
+if(false){
 const COORD={"Casilda":[-33.044,-61.168],"Marcos Juárez":[-32.697,-62.106],"Venado Tuerto":[-33.746,-61.969],"Cañada de Gómez":[-32.816,-61.395],"Firmat":[-33.459,-61.483],"Arequito":[-33.147,-61.469],"Totoras":[-32.584,-61.168],"Las Rosas":[-32.476,-61.58],"Armstrong":[-32.782,-61.603],"Rufino":[-34.268,-62.712],"Pergamino":[-33.889,-60.573],"Bell Ville":[-32.626,-62.689],"Leones":[-32.661,-62.297],"Pujato":[-33.017,-61.043],"Chabás":[-33.246,-61.357],"Carcarañá":[-32.857,-61.153],"El Trébol":[-32.2,-61.701],"Corral de Bustos":[-33.282,-62.184],"Rosario":[-32.95,-60.65]};
 ["Rosario","Casilda","Venado Tuerto","Marcos Juárez","Cañada de Gómez","Firmat","Pergamino"].forEach(n=>$('hub').add(new Option(n,n)));
 const ZIP={vel:101,carga:1.75,radio:80}; // km/h, kg, km (160 km ida y vuelta)
@@ -513,6 +477,12 @@ $('enviarDron').onclick=()=>{
     if(t>=pasos){clearInterval(animando);animando=null;$('dronNota').textContent='Entregado en el lote. Simulación del recorrido.'}},60);
 };
 
+}
+function calcularDron(){}
+const mapaDron={invalidateSize(){}};
+var COORD={"Casilda":[-33.044,-61.168],"Marcos Juárez":[-32.697,-62.106],"Venado Tuerto":[-33.746,-61.969],"Cañada de Gómez":[-32.816,-61.395],"Firmat":[-33.459,-61.483],"Arequito":[-33.147,-61.469],"Totoras":[-32.584,-61.168],"Las Rosas":[-32.476,-61.58],"Armstrong":[-32.782,-61.603],"Rufino":[-34.268,-62.712],"Pergamino":[-33.889,-60.573],"Bell Ville":[-32.626,-62.689],"Leones":[-32.661,-62.297],"Pujato":[-33.017,-61.043],"Chabás":[-33.246,-61.357],"Carcarañá":[-32.857,-61.153],"El Trébol":[-32.2,-61.701],"Corral de Bustos":[-33.282,-62.184],"Rosario":[-32.95,-60.65]};
+function kmEntre(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);return 2*R*Math.asin(Math.sqrt(Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2))}
+var vientoAhora=null;
 // ================= Pestañas =================
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('activa',x===b));
@@ -648,7 +618,7 @@ function cargaVuelta(){
       <div class="meta">${mejor?'':'<span class="tag libre">Recomendada</span>'}</div></div><div class="der"></div></div>`;
 }
 $('analizar').onclick=analizar;
-analizar();
+analizar().then(()=>{mapaMaq.invalidateSize();cargarMaquinas()});
 </script>
 </body>
 </html>
