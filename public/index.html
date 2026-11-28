@@ -198,16 +198,40 @@
   .tag{font-family:"Geist Mono",monospace;font-size:10px;text-transform:uppercase;letter-spacing:.05em;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--muted)}
   .tag.libre{color:var(--ok);border-color:#bfe0cc;background:#f1faf4}
   @media(max-width:860px){.filtros{grid-template-columns:1fr 1fr}.mgrid{grid-template-columns:1fr}.mgrid #mapaMaq{position:static;height:300px}.resumenM{grid-template-columns:1fr}.resumenM>div+div{border-left:0;border-top:1px solid var(--line)}}
+  .hero{padding:64px 0 40px;border-bottom:1px solid var(--line);margin-bottom:0}
+  .eyebrow{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+  .hero h1{font-size:60px;font-weight:600;letter-spacing:-.05em;line-height:1;margin:14px 0 16px;max-width:820px}
+  .hero p{font-size:18px;color:var(--muted);max-width:640px;line-height:1.55;margin:0 0 32px}
+  .flujo{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .flujo button{background:#fff;color:var(--ink);text-align:left;border-radius:0;padding:20px 22px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-weight:400}
+  .flujo button:first-child{border-left:0}
+  .flujo button:hover{background:var(--soft)}
+  .flujo span{font-family:"Geist Mono",monospace;font-size:11px;color:var(--muted)}
+  .flujo b{font-size:16px;font-weight:600;letter-spacing:-.02em}
+  .flujo i{font-style:normal;font-size:13px;color:var(--muted);line-height:1.45}
+  .vista>h1.titulo,.vista .titulo{font-size:40px!important;margin-top:44px!important}
+  @media(max-width:720px){.hero h1{font-size:38px}.flujo{grid-template-columns:1fr}.flujo button{border-left:0;border-top:1px solid var(--line)}.flujo button:first-child{border-top:0}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav><span class="marca">Cosecha Ruta <span style="font-weight:400;color:var(--muted);font-size:13px;margin-left:6px">con Andrómeda Core</span></span><span id="actualizado">Gran Rosario</span></nav>
 
+  <section class="hero">
+    <div class="eyebrow">Aleph Hackathon Rosario · Track Logística</div>
+    <h1>La red del agro para mover máquinas y camiones.</h1>
+    <p>Un productor necesita una cosechadora, sacar el grano al puerto y que el camión no vuelva vacío. Hoy lo resuelve con llamados y grupos de WhatsApp. Acá lo resuelve en un lugar, o directamente por WhatsApp.</p>
+    <div class="flujo">
+      <button data-ir="maquinaria"><span>01</span><b>Alquilá la máquina</b><i>Cosechadoras, camiones, embolsadoras y drones cerca de tu campo, en vivo.</i></button>
+      <button data-ir="puerto"><span>02</span><b>Llegá al puerto</b><i>A qué hora sacar el camión para no perder el cupo, con lluvia y puertos reales.</i></button>
+      <button data-ir="vuelta"><span>03</span><b>Carga de vuelta</b><i>Cuando el camión descarga, le encontramos carga para regresar. Motor de Andrómeda Core.</i></button>
+    </div>
+  </section>
+
   <div class="tabs" id="tabs">
     <button class="activa" data-v="maquinaria"><span class="tn">01</span>Alquilar maquinaria</button>
-    <button data-v="vuelta"><span class="tn">02</span>Camiones y carga de vuelta</button>
-    <button data-v="puerto"><span class="tn">03</span>Llegar al puerto</button>
+    <button data-v="puerto"><span class="tn">02</span>Llegar al puerto</button>
+    <button data-v="vuelta"><span class="tn">03</span>Carga de vuelta</button>
   </div>
 
   <div class="vista" id="v-puerto">
@@ -488,7 +512,7 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('activa',x===b));
   document.querySelectorAll('.vista').forEach(v=>v.classList.toggle('activa',v.id==='v-'+b.dataset.v));
   setTimeout(()=>{mapa.invalidateSize();mapaDron.invalidateSize();mapaMaq.invalidateSize();if(b.dataset.v==='maquinaria')cargarMaquinas();if(b.dataset.v==='dronv')calcularDron()},50);
-  window.scrollTo(0,0);
+  document.getElementById('tabs').scrollIntoView({behavior:'smooth'});
 });
 
 // ================= Maquinaria compartida (Supabase, datos cargados por usuarios) =================
@@ -617,6 +641,8 @@ function cargaVuelta(){
     `<div class="mc"><div class="ic">↩</div><div><div class="n">Volver directo</div><div class="d">Llega a origen cerca de las ${vueltaDirecta} h y no arriesga el próximo viaje.</div>
       <div class="meta">${mejor?'':'<span class="tag libre">Recomendada</span>'}</div></div><div class="der"></div></div>`;
 }
+
+document.querySelectorAll('.flujo button').forEach(b=>b.onclick=()=>{const t=document.querySelector(`#tabs button[data-v="${b.dataset.ir}"]`);t.click();setTimeout(()=>document.getElementById('tabs').scrollIntoView({behavior:'smooth'}),80)});
 $('analizar').onclick=analizar;
 analizar().then(()=>{mapaMaq.invalidateSize();cargarMaquinas()});
 </script>
