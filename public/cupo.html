@@ -41,6 +41,12 @@
   .lluvia div{flex:1;background:#8aa6b8;border-radius:2px 2px 0 0;min-height:2px;position:relative}
   .lluvia div.fut{background:#c5d3dc}
   .lluvia-eje{display:flex;gap:4px;font-size:10px;opacity:.6}.lluvia-eje span{flex:1;text-align:center}
+  .capas{position:absolute;left:14px;bottom:18px;z-index:500;background:#fffdf8;border:1px solid var(--linea);border-radius:10px;padding:10px 12px;font-size:13px;display:flex;flex-direction:column;gap:6px;max-width:290px}
+  .capas button{font:inherit;font-size:12px;border:1px solid var(--soja);color:var(--soja);background:#fff;border-radius:6px;padding:5px 8px;cursor:pointer}
+  .capas button.activo{background:var(--soja);color:#fff}
+  .opciones{display:flex;gap:6px;flex-wrap:wrap;align-self:flex-start}
+  .opciones button{font:inherit;font-size:13px;border:1px solid var(--soja);background:#fff;color:var(--soja);border-radius:8px;padding:7px 14px;cursor:pointer}
+  .opciones button.si{background:var(--soja);color:#fff}
   .nota{font-size:11px;opacity:.6;margin-top:8px}
 </style>
 </head>
@@ -62,6 +68,7 @@ Ej: <i>"Tengo cupo mañana de 6 a 8 en Timbúes, 3 camiones de soja desde Casild
       <button>3 camiones de soja en Casilda para Timbúes</button>
       <button>Tengo cupo mañana de 6 a 8 en Timbúes, 3 camiones de soja desde Casilda</button>
       <button>1 camión de maíz en Venado Tuerto para Arroyo Seco</button>
+      <button id="alerta6" style="border-color:#5b6b2f;background:#5b6b2f;color:#fff">📲 Simular alerta de las 6 AM</button>
       <button data-simular="lluvia" data-msg="Tengo cupo mañana de 6 a 8 en Timbúes, 3 camiones de soja desde Casilda" style="border-color:#b23a2a;color:#b23a2a">🌧️ Mismo cupo, pero llovieron 40 mm</button>
     </div>
     <form id="f"><input id="txt" placeholder="Escribí como en WhatsApp…" autocomplete="off"><button>Enviar</button></form>
@@ -69,6 +76,12 @@ Ej: <i>"Tengo cupo mañana de 6 a 8 en Timbúes, 3 camiones de soja desde Casild
   <section class="panel">
     <div id="mapa"></div>
     <div class="ficha" id="ficha"></div>
+    <div class="capas" id="capas">
+      <label><input type="checkbox" id="capaSat"> 🛰️ Humedad del suelo (satélite NASA SMAP)</label>
+      <label><input type="checkbox" id="capaRep" checked> 📍 Reportes de caminos</label>
+      <button id="reportar">+ Reportar un camino</button>
+      <div id="leyendaSat" style="display:none;font-size:11px;margin-top:6px">Más azul = suelo más húmedo · datos de hace 2 días · resolución ~9 km</div>
+    </div>
   </section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -137,10 +150,86 @@ async function enviar(texto, simular){
   }catch(e){ b.textContent='No pude consultar ahora. Probá de nuevo.'; }
 }
 document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const t=document.getElementById('txt');enviar(t.value);t.value='';});
-document.querySelectorAll('.ejemplos button').forEach(btn=>btn.addEventListener('click',()=>btn.dataset.simular ? enviar(btn.dataset.msg, btn.dataset.simular) : enviar(btn.textContent)));
+document.querySelectorAll('.ejemplos button:not(#alerta6)').forEach(btn=>btn.addEventListener('click',()=>btn.dataset.simular ? enviar(btn.dataset.msg, btn.dataset.simular) : enviar(btn.textContent)));
 
 fetch('/api/camiones').then(r=>r.json()).then(d=>{const e=document.getElementById('bcr');if(!d||!d.total)return;
   e.innerHTML=`🚛 <b>${d.total.toLocaleString('es-AR')} camiones</b> en las playas de los puertos del Gran Rosario a las 7 h del ${d.fecha} · <b>${d.varSemana>=0?'+':''}${d.varSemana}%</b> que la semana pasada · soja ${d.granos.soja.toLocaleString('es-AR')}, maíz ${d.granos.maiz.toLocaleString('es-AR')}, trigo ${d.granos.trigo.toLocaleString('es-AR')} <span style="opacity:.6">· Fuente: Bolsa de Comercio de Rosario${d.enVivo?'':' (último dato guardado)'}</span>`;e.style.display='block';}).catch(()=>{});
+
+// ================= 3) Capa satelital: humedad del suelo NASA SMAP (GIBS) =================
+const fechaSat=new Date(Date.now()-2*86400000).toISOString().slice(0,10);
+const sat=L.tileLayer(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/SMAP_L3_Passive_Enhanced_Day_Soil_Moisture/default/${fechaSat}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`,
+  {maxNativeZoom:6,maxZoom:19,opacity:.6,attribution:'NASA GIBS · SMAP'});
+document.getElementById('capaSat').onchange=e=>{e.target.checked?sat.addTo(mapa):mapa.removeLayer(sat);document.getElementById('leyendaSat').style.display=e.target.checked?'block':'none'};
+
+// ================= 2) Reportes colaborativos de caminos =================
+const SEMILLA_REP=[
+  {lat:-33.08,lon:-61.21,ok:false,txt:"Camino a la ruta 33 con barro, camión encajado",hace:"hace 2 h",por:"Camionero"},
+  {lat:-33.01,lon:-61.12,ok:true,txt:"Pasa bien, camino consolidado",hace:"hace 4 h",por:"Productor"},
+  {lat:-32.86,lon:-61.38,ok:false,txt:"Agua sobre el camino cerca del puente",hace:"hace 1 h",por:"Camionero"},
+  {lat:-33.17,lon:-61.44,ok:true,txt:"Pasa con 4x4 y camión vacío",hace:"hace 6 h",por:"Contratista"},
+];
+const capaRep=L.layerGroup().addTo(mapa);
+function reportes(){let r=[];try{r=JSON.parse(localStorage.getItem('reportes')||'[]')}catch(e){};return [...SEMILLA_REP,...r]}
+function dibujarReportes(){capaRep.clearLayers();reportes().forEach(r=>{
+  L.marker([r.lat,r.lon],{icon:L.divIcon({className:'',html:`<div style="font-size:22px;line-height:22px">${r.ok?'🟢':'🔴'}</div>`,iconSize:[22,22],iconAnchor:[11,11]})})
+   .bindPopup(`<b>${r.ok?'Pasa':'No pasa'}</b><br>${r.txt}<br><small>${r.por} · ${r.hace}</small>`).addTo(capaRep)})}
+dibujarReportes();
+document.getElementById('capaRep').onchange=e=>{e.target.checked?capaRep.addTo(mapa):mapa.removeLayer(capaRep)};
+let modoReporte=false;
+document.getElementById('reportar').onclick=e=>{modoReporte=!modoReporte;e.target.classList.toggle('activo',modoReporte);e.target.textContent=modoReporte?'Tocá el mapa donde está el camino…':'+ Reportar un camino'};
+mapa.on('click',ev=>{
+  if(!modoReporte)return;
+  const pop=L.popup().setLatLng(ev.latlng).setContent(`<b>¿Cómo está el camino?</b><br><button id="rp1">🟢 Pasa</button> <button id="rp0">🔴 No pasa</button>`).openOn(mapa);
+  setTimeout(()=>{[['rp1',true],['rp0',false]].forEach(([id,ok])=>{const b=document.getElementById(id);if(b)b.onclick=()=>{
+    let r=[];try{r=JSON.parse(localStorage.getItem('reportes')||'[]')}catch(e){}
+    r.push({lat:ev.latlng.lat,lon:ev.latlng.lng,ok,txt:ok?'Reportado como transitable':'Reportado como cortado',hace:'recién',por:'Vos'});
+    try{localStorage.setItem('reportes',JSON.stringify(r))}catch(e){}
+    mapa.closePopup();dibujarReportes();modoReporte=false;const rb=document.getElementById('reportar');rb.classList.remove('activo');rb.textContent='+ Reportar un camino';
+    burbuja(`📍 Gracias. Tu reporte (${ok?'pasa':'no pasa'}) ya lo ven los productores y camioneros de la zona.`,'bot');
+  }})},50);
+});
+
+// ================= 1) Agente proactivo: alerta de las 6 AM =================
+function opciones(lista){const d=document.createElement('div');d.className='opciones';
+  lista.forEach(([txt,cls,fn])=>{const b=document.createElement('button');b.textContent=txt;if(cls)b.className=cls;b.onclick=()=>{d.remove();fn()};d.appendChild(b)});
+  $m.appendChild(d);$m.scrollTop=$m.scrollHeight}
+document.getElementById('alerta6').addEventListener('click',async()=>{
+  const msg='Tengo cupo hoy de 10 a 12 en Timbúes, 3 camiones de soja desde Casilda';
+  const b=burbuja('⏰ 06:00 · El agente revisa la lluvia de anoche, tu cupo y los caminos…','bot');
+  let j;try{const r=await fetch('/api/consulta?simular=lluvia&mensaje='+encodeURIComponent(msg));j=await r.json()}catch(e){b.textContent='No pude consultar ahora.';return}
+  dibujar(j);
+  const prov=['Embolsados del Sur','Silos y Bolsas Martínez','Servicios Rurales Paz'][new Date().getMinutes()%3];
+  b.innerHTML=wa(`*Buen día 👋 Te escribo yo porque cambió algo.*
+
+🌧️ Anoche llovieron ~${j.camino.mmRecientes} mm en ${j.origen.nombre}. Tu camino a la ruta está *${j.camino.estado}* y se estima seco en ${j.camino.diasSecado} días.
+🎫 Tenés cupo *hoy de 10 a 12* en ${j.destino.nombre} con ${j.camiones} camiones: *no vas a llegar*.
+🏗️ Además hoy hay ${j.puerto.total.toLocaleString('es-AR')} camiones en las playas del Gran Rosario.
+
+*Te propongo:*
+1️⃣ Liberar tu cupo ahora para que la terminal se lo dé a otro camión, y pedirte uno nuevo cuando se seque.
+2️⃣ Reservar una embolsadora de *${prov}*, a 3 km, libre hoy, para guardar lo que ya cosechaste.
+
+¿Lo hago?`);
+  opciones([
+    ['✅ Sí, hacelo','si',()=>{
+      burbuja('Sí, hacelo','yo');
+      let c=[];try{c=JSON.parse(localStorage.getItem('cupos')||'[]')}catch(e){}
+      c.push({franja:'10:00 a 12:00',dia:'hoy',origen:j.origen.nombre,destino:j.destino.nombre,carga:'3 camiones de soja',riesgo:'alto',motivo:'Camino cortado por lluvia',reasignado:true});
+      let p=[];try{p=JSON.parse(localStorage.getItem('pedidos')||'[]')}catch(e){}
+      p.unshift({s:'Embolsadora y silobolsas',n:prov,v:'$ 165.000 por día',loc:j.origen.nombre});
+      try{localStorage.setItem('cupos',JSON.stringify(c));localStorage.setItem('pedidos',JSON.stringify(p.slice(0,6)))}catch(e){}
+      const cod='CR-'+Math.random().toString(36).slice(2,6).toUpperCase();
+      setTimeout(()=>burbuja(`✅ *Listo, ya está hecho:*
+
+• Cupo de hoy liberado en ${j.destino.nombre}. La terminal ya lo puede reasignar.
+• Embolsadora reservada con *${prov}* para hoy. Código *${cod}*.
+• Te aviso apenas el camino esté transitable para pedir el cupo nuevo (estimado: *${j.camino.diasSecado} días*).
+
+No perdiste el día ni el grano. 🌾`,'bot'),600);
+    }],
+    ['No, gracias','',()=>{burbuja('No, gracias','yo');setTimeout(()=>burbuja('Perfecto. Te sigo avisando si cambia el clima.','bot'),400)}]
+  ]);
+});
 </script>
 </body>
 </html>
