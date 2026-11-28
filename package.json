@@ -1,0 +1,11 @@
+{
+  "name": "cosecha-ruta",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Asistente de cosecha por WhatsApp: cuándo mandar el camión al puerto según la lluvia y la espera en terminal.",
+  "scripts": {
+    "test": "node test/prueba.js"
+  },
+  "engines": { "node": ">=18" }
+}
