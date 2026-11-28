@@ -12,6 +12,8 @@
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
   .num{font-variant-numeric:tabular-nums}
+  ::selection{background:#dfe8dc}
+  a{transition:all .15s}
   .wrap{max-width:860px;margin:0 auto;padding:0 24px}
   nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
   .marca{font-family:"Source Serif 4",Georgia,serif;font-size:19px}
@@ -65,6 +67,26 @@
   #mapaDron{height:260px;margin-top:20px;border-radius:10px;border:1px solid var(--line);filter:grayscale(.35)}
   .btn2{background:#fff;color:var(--ink);border:1px solid var(--ink)}
   .btn2:hover{background:var(--ink);color:#fff}
+  .pasos{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:0 0 34px;padding:0;list-style:none;counter-reset:p;border-top:1px solid var(--line)}
+  .pasos li{counter-increment:p;padding:14px 16px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+  .pasos li::before{content:"0" counter(p);display:block;font-size:11px;color:var(--ink);font-weight:600;margin-bottom:4px;letter-spacing:.06em}
+  .pasos b{color:var(--ink);font-weight:500}
+  @media(max-width:720px){.pasos{grid-template-columns:1fr}.pasos li{padding-top:10px}}
+  .tabs{display:flex;gap:4px;margin:0 0 30px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:900;overflow-x:auto}
+  .tabs button{background:none;color:var(--muted);border-radius:0;padding:12px 4px;margin-right:22px;border-bottom:2px solid transparent;font-weight:500}
+  .tabs button:hover{background:none;color:var(--ink)}
+  .tabs button.activa{color:var(--ink);border-bottom-color:var(--ink)}
+  .vista{display:none}.vista.activa{display:block}
+  #mapaMaq{height:320px;border-radius:10px;border:1px solid var(--line);filter:grayscale(.35);margin-top:18px}
+  .maq{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center}
+  .maq .n{font-weight:500}.maq .d{font-size:13px;color:var(--muted)}
+  .maq a{font-size:13px;color:var(--ink);text-decoration:none;border:1px solid var(--ink);border-radius:999px;padding:7px 14px;white-space:nowrap}
+  .maq a:hover{background:var(--ink);color:#fff}
+  .alta{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
+  .alta label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
+  .alta input,.alta select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+  .vacio{color:var(--muted);padding:18px 0;border-bottom:1px solid var(--line)}
+  @media(max-width:720px){.alta{grid-template-columns:1fr}}
   footer{margin:64px 0 40px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.8}
   footer a{color:var(--ink)}
   .cargando{opacity:.4;transition:opacity .2s}
@@ -80,8 +102,16 @@
 <div class="wrap">
   <nav><span class="marca">Cosecha Ruta</span><span id="actualizado">Gran Rosario</span></nav>
 
+  <div class="tabs" id="tabs">
+    <button class="activa" data-v="puerto">Llegar al puerto</button>
+    <button data-v="maquinaria">Maquinaria compartida</button>
+    <button data-v="dronv">Repuesto por dron</button>
+  </div>
+
+  <div class="vista activa" id="v-puerto">
   <h1 class="titulo">¿Llegás a tu cupo?</h1>
   <p class="bajada">Cruzamos la lluvia de tu zona, el estado de los puertos y tu turno del STOP para decirte cuándo sacar el camión del lote.</p>
+  <ol class="pasos"><li><b>Contanos tu viaje</b> en una frase.</li><li><b>Leemos datos reales</b> de lluvia, puertos y precios.</li><li><b>Te decimos qué hacer</b>, y te avisamos si cambia.</li></ol>
 
   <div class="frase">
     Salgo de <select id="origen"></select> hacia <select id="destino"></select>
@@ -123,9 +153,41 @@
       <div class="leyenda"><span><i style="background:var(--ok)"></i>Apta</span><span><i style="background:#dcb49a"></i>Viento o humedad</span><span><i style="background:#a9c0cf"></i>Lluvia</span><span><i style="background:#ebe8e1"></i>Noche</span></div>
     </section>
 
-    <section class="bloque" id="dron">
-      <h3>Repuesto urgente por dron</h3>
-      <p class="sub">Inspirado en Zipline: si la cosechadora se rompe en plena cosecha, el repuesto llega volando en vez de esperar una camioneta.</p>
+
+
+    <section class="bloque" id="caso" style="display:none">
+      <h3>Un caso real en tu zona</h3>
+      <p class="sub" id="casoSub"></p>
+      <div class="caso"><div id="casoGrafico"></div><p id="casoTexto"></p></div>
+    </section>
+  </div>
+
+  </div>
+  <div class="vista" id="v-maquinaria">
+    <h1 class="titulo">La máquina que necesitás, cerca.</h1>
+    <p class="bajada">Inspirado en Hello Tractor: contratistas y productores publican su maquinaria libre, y quien la necesita la encuentra por distancia y la pide por WhatsApp.</p>
+    <div class="frase">Busco <select id="mTipo"><option>Cosechadora</option><option>Sembradora</option><option>Pulverizadora</option><option>Tolva / camión</option><option>Embolsadora</option><option>Dron</option><option value="">cualquier máquina</option></select> cerca de <b id="mLoc">Casilda</b>.</div>
+    <div id="mLista" style="margin-top:22px"></div>
+    <div id="mapaMaq"></div>
+    <section class="bloque">
+      <h3>¿Tenés una máquina libre? Publicala</h3>
+      <p class="sub">Se publica al instante y la ven todos los productores de la zona.</p>
+      <div class="alta">
+        <div><label>Máquina</label><select id="aTipo"><option>Cosechadora</option><option>Sembradora</option><option>Pulverizadora</option><option>Tolva / camión</option><option>Embolsadora</option><option>Dron</option></select></div>
+        <div><label>Localidad</label><select id="aLoc"></select></div>
+        <div><label>Nombre o empresa</label><input id="aNombre" maxlength="60" placeholder="Ej: Servicios Rossi"></div>
+        <div><label>WhatsApp de contacto</label><input id="aContacto" maxlength="40" placeholder="Ej: 3415551234"></div>
+        <div><label>Precio (opcional)</label><input id="aPrecio" maxlength="60" placeholder="Ej: u$s 80/ha"></div>
+        <div><label>Disponible desde</label><input id="aDesde" type="date"></div>
+      </div>
+      <div class="acciones"><button id="publicar">Publicar máquina</button><small id="aNota"></small></div>
+    </section>
+  </div>
+
+  <div class="vista" id="v-dronv">
+    <section id="dron">
+      <h1 class="titulo">El repuesto, volando.</h1>
+      <p class="bajada">Si la cosechadora se rompe en plena cosecha, cada hora parada cuesta. Inspirado en Zipline: el repuesto llega por aire en vez de esperar una camioneta.</p>
       <div class="dron-form">
         Necesito <select id="pieza">
           <option value="0.9">un rodamiento (0,9 kg)</option>
@@ -143,12 +205,6 @@
       <div class="acciones" style="margin-top:16px"><button class="btn2" id="enviarDron">Simular envío</button><small id="dronNota"></small></div>
       <div id="mapaDron"></div>
     </section>
-
-    <section class="bloque" id="caso" style="display:none">
-      <h3>Un caso real en tu zona</h3>
-      <p class="sub" id="casoSub"></p>
-      <div class="caso"><div id="casoGrafico"></div><p id="casoTexto"></p></div>
-    </section>
   </div>
 
   <footer>
@@ -157,7 +213,7 @@
     Precios: <a href="https://www.bcr.com.ar/es/mercados/mercado-de-granos/cotizaciones/cotizaciones-locales-0" target="_blank">Cámara Arbitral de Cereales de Rosario</a>.
     Flete: tarifa orientativa Fetra (feb-2026), ajustada por distancia.
     Humedad del suelo: <a href="https://earthdata.nasa.gov/gibs" target="_blank">NASA SMAP</a>.
-    Dron: parámetros de referencia de Zipline (101 km/h de crucero, hasta 1,75 kg de carga, 160 km ida y vuelta); viento actual de Open-Meteo. Operar drones fuera de la vista requiere autorización de la ANAC.
+    Maquinaria: publicada por los propios usuarios (base de datos en vivo). Dron: parámetros de referencia de Zipline (101 km/h de crucero, hasta 1,75 kg de carga, 160 km ida y vuelta); viento actual de Open-Meteo. Operar drones fuera de la vista requiere autorización de la ANAC.
     El estado del camino, el horario de salida y los tiempos de entrega son estimaciones propias.<br>
     Aleph Hackathon Rosario · 28 de noviembre de 2026.
   </footer>
@@ -174,7 +230,8 @@ for(let h=0;h<24;h++)$('desde').add(new Option(String(h).padStart(2,'0')+':00',h
 $('desde').value='6';
 // el select se ajusta al ancho del texto elegido
 function ajustar(s){const m=document.createElement('span');m.style.cssText='position:absolute;visibility:hidden;font:500 20px Inter';m.textContent=s.options[s.selectedIndex].text;document.body.appendChild(m);s.style.width=(m.offsetWidth+12)+'px';m.remove()}
-document.querySelectorAll('.frase select').forEach(s=>{ajustar(s);s.addEventListener('change',()=>{ajustar(s);analizar()})});
+document.querySelectorAll('#v-puerto .frase select').forEach(s=>{ajustar(s);s.addEventListener('change',()=>{ajustar(s);analizar()})});
+setTimeout(()=>{const t=document.getElementById('mTipo');ajustar(t);t.addEventListener('change',()=>ajustar(t))},0);
 $('camiones').addEventListener('change',analizar);
 
 const fmt=n=>Number(n).toLocaleString('es-AR');
@@ -301,6 +358,53 @@ $('enviarDron').onclick=()=>{
   animando=setInterval(()=>{t++;const f=t/pasos;m.setLatLng([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);
     $('dronNota').textContent=`En vuelo · llega en ${minTxt(minDron*(1-f))}`;
     if(t>=pasos){clearInterval(animando);animando=null;$('dronNota').textContent='Entregado en el lote. Simulación del recorrido.'}},60);
+};
+
+// ================= Pestañas =================
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('activa',x===b));
+  document.querySelectorAll('.vista').forEach(v=>v.classList.toggle('activa',v.id==='v-'+b.dataset.v));
+  setTimeout(()=>{mapa.invalidateSize();mapaDron.invalidateSize();mapaMaq.invalidateSize();if(b.dataset.v==='maquinaria')cargarMaquinas();if(b.dataset.v==='dronv')calcularDron()},50);
+  window.scrollTo(0,0);
+});
+
+// ================= Maquinaria compartida (Supabase, datos cargados por usuarios) =================
+const SB='https://kwfatuawwvsjhnyqnkjl.supabase.co/rest/v1/maquinas';
+const SBK='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt3ZmF0dWF3d3ZzamhueXFua2psIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzYzODQ0ODksImV4cCI6MjA5MTk2MDQ4OX0.T-9dHu5Od4_XwrWW5WtYOMj2sbkmjCSpVXZM_hwCA3c';
+const SBH={apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'};
+Object.keys(COORD).forEach(n=>$('aLoc').add(new Option(n,n)));
+$('aDesde').value=hoyAR().toISOString().slice(0,10);
+const mapaMaq=L.map('mapaMaq',{scrollWheelZoom:false}).setView([-33,-61],8);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapaMaq);
+const capaMaq=L.layerGroup().addTo(mapaMaq);
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function cargarMaquinas(){
+  const loc=$('origen').value, base=COORD[loc]; $('mLoc').textContent=loc; $('aLoc').value=loc;
+  const tipo=$('mTipo').value;
+  let lista=[];
+  try{const r=await fetch(SB+'?select=*&order=creado.desc&limit=200'+(tipo?'&tipo=eq.'+encodeURIComponent(tipo):''),{headers:SBH});lista=await r.json();if(!Array.isArray(lista))lista=[]}catch(e){}
+  lista.forEach(m=>m.km=Math.round(kmEntre(base,[m.lat,m.lon])*1.25));
+  lista.sort((a,b)=>a.km-b.km);
+  capaMaq.clearLayers();
+  L.circleMarker(base,{radius:6,color:'#171614',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip('Tu lote',{permanent:true,direction:'left'}).addTo(capaMaq);
+  lista.forEach(m=>L.circleMarker([m.lat,m.lon],{radius:7,color:HEX.ok,weight:2,fillColor:HEX.ok,fillOpacity:.85}).bindPopup(`<b>${esc(m.tipo)}</b><br>${esc(m.nombre||'')}<br>${esc(m.localidad)} · ${m.km} km`).addTo(capaMaq));
+  if(lista.length) mapaMaq.fitBounds([base,...lista.slice(0,8).map(m=>[m.lat,m.lon])],{padding:[50,50],maxZoom:10}); else mapaMaq.setView(base,9);
+  const wa=c=>{const d=String(c||'').replace(/\D/g,'');return d.length>=8?`https://wa.me/${d.startsWith('54')?d:'549'+d}?text=${encodeURIComponent('Hola, te escribo por Cosecha Ruta. ¿Tenés la máquina disponible?')}`:null};
+  $('mLista').innerHTML = lista.length ? lista.slice(0,8).map(m=>{const link=wa(m.contacto);
+    return `<div class="maq"><div><div class="n">${esc(m.tipo)}${m.nombre?' · '+esc(m.nombre):''}</div><div class="d">${esc(m.localidad)} · a ${m.km} km${m.precio?' · '+esc(m.precio):''}${m.disponible_desde?' · desde el '+fecha(m.disponible_desde):''}</div></div>
+    ${link?`<a href="${link}" target="_blank" rel="noopener">Pedir por WhatsApp</a>`:'<span class="d">Sin contacto</span>'}</div>`}).join('')
+    : `<div class="vacio">Todavía no hay ${tipo?esc(tipo.toLowerCase())+'s':'máquinas'} publicadas en la zona. Publicá la primera abajo.</div>`;
+}
+$('mTipo').onchange=cargarMaquinas;
+$('publicar').onclick=async()=>{
+  const loc=$('aLoc').value, [lat,lon]=COORD[loc];
+  const fila={tipo:$('aTipo').value,localidad:loc,lat:lat+(Math.random()-.5)*.03,lon:lon+(Math.random()-.5)*.03,
+    nombre:$('aNombre').value.trim()||null,contacto:$('aContacto').value.trim()||null,precio:$('aPrecio').value.trim()||null,disponible_desde:$('aDesde').value||null};
+  $('publicar').disabled=true;$('aNota').textContent='Publicando…';
+  try{const r=await fetch(SB,{method:'POST',headers:{...SBH,Prefer:'return=minimal'},body:JSON.stringify(fila)});if(!r.ok)throw new Error(await r.text());
+    $('aNota').textContent='Publicada. Ya la ven todos los productores de la zona.';$('mTipo').value=fila.tipo;ajustar($('mTipo'));['aNombre','aContacto','aPrecio'].forEach(i=>$(i).value='');cargarMaquinas();
+  }catch(e){$('aNota').textContent='No se pudo publicar ahora. Probá de nuevo.'}
+  $('publicar').disabled=false;
 };
 $('analizar').onclick=analizar;
 analizar();
