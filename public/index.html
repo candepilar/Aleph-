@@ -337,12 +337,14 @@
 
   <div class="vista" id="v-vuelta">
     <h1 class="titulo">El camión ya tiene ruta. Encontrémosle carga.</h1>
-    <p class="bajada">Cuando el camión descarga en el puerto, Andrómeda Core busca cargas compatibles para el regreso: compara desvío, horario, capacidad y aptitud del vehículo, y el transportista decide. Si una carga le hace perder su próximo viaje, la recomendación es volver directo.</p>
-    <ol class="pasos"><li><b>Descarga</b> en la terminal que le indicó Cosecha Ruta.</li><li><b>Andrómeda compara</b> cargas compatibles con su ruta de vuelta.</li><li><b>El transportista decide</b>. La IA propone, las personas deciden.</li></ol>
-    <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff">
-      <iframe src="https://core.hackaton.somosandromeda.store/" title="Andrómeda Core: carga de vuelta" style="width:100%;height:720px;border:0;display:block" loading="lazy"></iframe>
+    <p class="bajada">Cuando tu camión descarga en el puerto, buscamos cargas compatibles para el regreso. Comparamos desvío, horario, tipo de equipo y limpieza, y el transportista decide. Si una carga le hace perder su próximo viaje, la recomendación es volver directo.</p>
+    <div class="frase" style="font-size:20px">
+      Mi camión es <select id="vEquipo"><option value="TOLVA_GRANEL">una tolva para granel</option><option value="PLAYO_PALLET">un playo para pallets</option></select>,
+      descarga en <b id="vTerm">Timbúes</b> y tengo que estar libre a las <select id="vLimite"></select> para mi próximo viaje.
     </div>
-    <div class="acciones"><a href="https://core.hackaton.somosandromeda.store/" target="_blank" rel="noopener" style="color:var(--ink);font-size:14px">Abrir Andrómeda Core en pantalla completa ↗</a><small>Módulo desarrollado por Franco Ledesma. Empresas, camiones y cargas simulados para la demo.</small></div>
+    <div class="resumenM" id="vResumen" style="margin-top:14px"></div>
+    <div class="cards" id="vLista" style="margin-top:14px"></div>
+    <div class="acciones" style="margin-top:20px"><a href="https://core.hackaton.somosandromeda.store/" target="_blank" rel="noopener" style="color:var(--ink);font-size:14px">Ver la red completa en Andrómeda Core ↗</a><small>Motor de carga de vuelta de Andrómeda Core (Franco Ledesma). Empresas y cargas simuladas para la demo.</small></div>
   </div>
 
   <footer>
@@ -462,7 +464,7 @@ async function analizar(){
     $('casoGrafico').innerHTML=barras(t.serie,{alto:70,resaltar:idx});
     $('casoTexto').innerHTML=`Ese día llovieron <b>${t.mm} mm</b> (${t.mm7dias} mm en la semana). A la mañana siguiente el camino de tierra quedó <b style="color:${COLOR[ct.estado]}">${ct.estado}</b>${ct.diasSecado?` por unos ${ct.diasSecado} días`:''}. A las 6 de la mañana, Cosecha Ruta le habría avisado a cada productor con cupo que no saliera, y le habría propuesto reprogramar.`;
   } else $('caso').style.display='none';
-  vientoAhora=r.ventanas&&r.ventanas.horas[0]||null; calcularDron();
+  vientoAhora=r.ventanas&&r.ventanas.horas[0]||null; calcularDron(); ultimoPlan=r; cargaVuelta();
   $('main').classList.remove('cargando');
 }
 
@@ -612,6 +614,39 @@ $('waBtn').onclick=()=>{$('wa').classList.toggle('abierto');if(!waIni){waIni=tru
 $('waX').onclick=()=>$('wa').classList.remove('abierto');
 $('waF').onsubmit=e=>{e.preventDefault();waEnviar($('waT').value);$('waT').value=''};
 document.querySelectorAll('#waSug button').forEach(b=>b.onclick=()=>waEnviar(b.textContent));
+
+// ================= Carga de vuelta (motor de Andrómeda Core, Franco Ledesma) =================
+const OFERTAS=[
+  {id:'feed',empresa:'Molino de ejemplo (red Andrómeda)',carga:'Afrechillo de trigo a granel',desde:'San Lorenzo',hacia:'Villa María',equipo:'TOLVA_GRANEL',lista:10,dura:6,desvio:22,sanitario:true},
+  {id:'bags',empresa:'Industria de ejemplo (red Andrómeda)',carga:'Harina en bolsas paletizadas',desde:'San Nicolás',hacia:'Córdoba',equipo:'PLAYO_PALLET',lista:11,dura:7,desvio:95,sanitario:true},
+  {id:'fert',empresa:'Distribuidor de ejemplo (red Andrómeda)',carga:'Fertilizante a granel',desde:'Arroyo Seco',hacia:'Río Segundo',equipo:'TOLVA_GRANEL',lista:11,dura:6,desvio:35,sanitario:false},
+  {id:'late',empresa:'Acopio de ejemplo (red Andrómeda)',carga:'Subproducto de molienda a granel',desde:'Cañada de Gómez',hacia:'Córdoba',equipo:'TOLVA_GRANEL',lista:15,dura:5,desvio:12,sanitario:true},
+];
+for(let h=8;h<=23;h++)$('vLimite').add(new Option(h+':00 h',h)); $('vLimite').value='17';
+['vEquipo','vLimite'].forEach(id=>{const e=$(id);ajustar(e);e.addEventListener('change',()=>{ajustar(e);cargaVuelta()})});
+let ultimoPlan=null;
+function cargaVuelta(){
+  const term=$('destino').options[$('destino').selectedIndex].text; $('vTerm').textContent=term;
+  const equipo=$('vEquipo').value, limite=+$('vLimite').value;
+  const cupo=+$('desde').value, libre=Math.min(23,cupo+2); // llega al cupo y descarga en ~2 h
+  const vueltaDirecta=libre+ (ultimoPlan?ultimoPlan.horasViaje:2);
+  const ops=OFERTAS.map(o=>{const motivos=[];
+    if(o.equipo!==equipo)motivos.push('Requiere otro tipo de equipo');
+    if(!o.sanitario)motivos.push('Sin limpieza y control no sirve para el próximo viaje de grano');
+    const fin=Math.max(o.lista,libre)+o.dura; if(fin>limite)motivos.push(`Termina a las ${fin} h y pierde el próximo viaje`);
+    return {...o,fin,ok:!motivos.length,motivos}}).sort((a,b)=>(!a.ok)-(!b.ok)||a.desvio-b.desvio);
+  const mejor=ops.find(o=>o.ok);
+  $('vResumen').innerHTML=`<div><div class="t">Queda libre en ${esc(term)}</div><div class="v num">${libre}:00 h</div></div>
+    <div><div class="t">Cargas compatibles</div><div class="v num" style="color:${mejor?HEX.ok:'inherit'}">${ops.filter(o=>o.ok).length} de ${ops.length}</div></div>
+    <div><div class="t">Recomendación</div><div class="v" style="font-size:18px">${mejor?esc(mejor.carga.split(' ')[0])+' a '+esc(mejor.hacia):'Volver directo'}</div></div>`;
+  $('vLista').innerHTML=ops.map(o=>`<div class="mc ${o.ok?'':'ocupada'}">
+      <div class="ic">${o.ok?'OK':'NO'}</div>
+      <div><div class="n">${esc(o.carga)}</div><div class="d">${esc(o.desde)} → ${esc(o.hacia)} · lista a las ${o.lista} h · desvío ${o.desvio} km · libre a las ${o.fin} h</div>
+        <div class="meta">${o.ok?`<span class="tag libre">${o===mejor?'Recomendada':'Compatible'}</span>`:o.motivos.map(m=>`<span class="tag">${esc(m)}</span>`).join('')}<span class="tag">Ejemplo</span></div></div>
+      <div class="der">${o.ok?`<a class="btn" href="https://wa.me/?text=${encodeURIComponent(`Hola, vi en Cosecha Ruta su carga de ${o.carga} de ${o.desde} a ${o.hacia}. Tengo ${equipo==='TOLVA_GRANEL'?'una tolva':'un playo'} libre a las ${libre} h en ${term}. ¿Me pasan condiciones?`)}" target="_blank" rel="noopener">Pedir condiciones</a>`:''}</div></div>`).join('')+
+    `<div class="mc"><div class="ic">↩</div><div><div class="n">Volver directo</div><div class="d">Llega a origen cerca de las ${vueltaDirecta} h y no arriesga el próximo viaje.</div>
+      <div class="meta">${mejor?'':'<span class="tag libre">Recomendada</span>'}</div></div><div class="der"></div></div>`;
+}
 $('analizar').onclick=analizar;
 analizar();
 </script>
