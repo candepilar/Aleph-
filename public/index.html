@@ -3,232 +3,227 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cosecha Ruta · Logística de cosecha</title>
+<title>Cosecha Ruta · ¿Llegás a tu cupo?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-  :root{
-    --bg:#f6f5f1; --panel:#ffffff; --ink:#1c1b19; --muted:#6d6b65; --line:#e5e2da; --soft:#efede7;
-    --ok:#2f5d3a; --warn:#a8641b; --bad:#a63d2a; --azul:#3c6e8f;
-  }
+  :root{--bg:#fbfaf7;--ink:#171614;--muted:#77746d;--line:#e8e5de;--ok:#2f5d3a;--warn:#a8641b;--bad:#a63d2a}
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
   .num{font-variant-numeric:tabular-nums}
-  header{display:flex;align-items:baseline;gap:14px;padding:16px 28px;border-bottom:1px solid var(--line);background:var(--panel)}
-  .marca{font-family:"Source Serif 4",Georgia,serif;font-size:21px;letter-spacing:-.2px}
-  .tag{font-size:12px;color:var(--muted)}
-  header .der{margin-left:auto;font-size:12px;color:var(--muted)}
-  .app{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 57px)}
-  aside{border-right:1px solid var(--line);background:var(--panel);padding:22px 22px 30px}
-  aside h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 14px}
-  .campo{margin-bottom:14px}
-  .campo label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
-  select,input{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
-  .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .sep{height:1px;background:var(--line);margin:18px 0}
-  button.prim{width:100%;font:inherit;font-weight:600;padding:11px;border:0;border-radius:6px;background:var(--ink);color:#fff;cursor:pointer}
-  button.prim:hover{background:#000}
-  .ayuda{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}
-  main{padding:24px 28px 40px;min-width:0}
-  .veredicto{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:8px;padding:18px 20px;margin-bottom:18px}
-  .veredicto .kick{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
-  .veredicto h1{font-family:"Source Serif 4",Georgia,serif;font-weight:500;font-size:26px;margin:6px 0 4px;letter-spacing:-.3px}
-  .veredicto p{margin:0;color:var(--muted);line-height:1.5}
-  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
-  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
-  .kpi .t{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
-  .kpi .v{font-size:22px;font-weight:600;margin:8px 0 2px;letter-spacing:-.3px}
-  .kpi .s{font-size:12px;color:var(--muted);line-height:1.45}
-  .grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-bottom:18px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
-  .card h3{margin:0 0 2px;font-size:13px;font-weight:600}
-  .card .sub{font-size:12px;color:var(--muted);margin-bottom:12px}
-  #mapa{height:330px;border-radius:6px;border:1px solid var(--line)}
-  .toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:10px}
-  .toggle input{width:auto}
-  svg text{font-family:Inter,sans-serif}
-  .tl{display:flex;gap:2px;height:28px}
+  .wrap{max-width:860px;margin:0 auto;padding:0 24px}
+  nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+  .marca{font-family:"Source Serif 4",Georgia,serif;font-size:19px}
+  nav span{font-size:13px;color:var(--muted)}
+  .titulo{font-family:"Source Serif 4",Georgia,serif;font-weight:400;font-size:44px;line-height:1.1;letter-spacing:-.8px;margin:44px 0 10px}
+  .bajada{color:var(--muted);font-size:16px;margin:0 0 34px;max-width:560px;line-height:1.5}
+
+  /* Formulario como frase */
+  .frase{font-size:20px;line-height:2.3;color:var(--ink)}
+  .frase select,.frase input{font:inherit;font-weight:500;color:var(--ink);background:transparent;border:0;border-bottom:1.5px solid var(--ink);
+    padding:0 2px;margin:0 2px;border-radius:0;appearance:none;-webkit-appearance:none;cursor:pointer}
+  .frase input{width:2.2em;text-align:center}
+  .frase select:focus,.frase input:focus{outline:none;border-bottom-color:var(--ok)}
+  .acciones{margin:26px 0 0;display:flex;align-items:center;gap:16px}
+  button{font:inherit;font-weight:500;font-size:15px;padding:12px 22px;border:0;border-radius:999px;background:var(--ink);color:#fff;cursor:pointer}
+  button:hover{background:#000}
+  .acciones small{color:var(--muted);font-size:13px}
+
+  /* Respuesta */
+  .respuesta{margin:56px 0 0;padding-top:34px;border-top:1px solid var(--line)}
+  .estado{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:var(--muted)}
+  .punto{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+  .respuesta h2{font-family:"Source Serif 4",Georgia,serif;font-weight:400;font-size:34px;line-height:1.2;letter-spacing:-.5px;margin:12px 0 10px}
+  .respuesta p.det{color:var(--muted);line-height:1.6;margin:0;max-width:640px}
+
+  .datos{display:grid;grid-template-columns:repeat(4,1fr);margin:36px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .dato{padding:20px 18px 20px 0}
+  .dato+.dato{padding-left:18px;border-left:1px solid var(--line)}
+  .dato .t{font-size:12px;color:var(--muted)}
+  .dato .v{font-size:21px;font-weight:500;margin:6px 0 4px;letter-spacing:-.2px}
+  .dato .s{font-size:12px;color:var(--muted);line-height:1.45}
+
+  #mapa{height:300px;margin:28px 0 0;border-radius:10px;border:1px solid var(--line);filter:grayscale(.35) contrast(.95)}
+  .bajo-mapa{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
+  .bajo-mapa label{display:flex;align-items:center;gap:6px;cursor:pointer}
+
+  section.bloque{margin:48px 0 0}
+  section.bloque h3{font-size:13px;font-weight:600;margin:0 0 4px}
+  section.bloque .sub{font-size:13px;color:var(--muted);margin:0 0 14px}
+  .tl{display:flex;gap:2px;height:22px}
   .tl div{flex:1;border-radius:2px}
-  .tl-eje{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
-  .leyenda{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
-  .leyenda i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
-  .caso{background:#fbf8f2;border:1px solid #eadfcb}
-  .caso .fila{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end}
-  .fuentes{font-size:12px;color:var(--muted);line-height:1.7;border-top:1px solid var(--line);padding-top:14px}
-  .fuentes a{color:var(--ink)}
-  .cargando{opacity:.45;transition:opacity .2s}
-  @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
-  @media(max-width:760px){.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}main{padding:18px}header{padding:14px 18px;flex-wrap:wrap}}
+  .tl-eje{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:6px}
+  .leyenda{display:flex;gap:16px;font-size:11px;color:var(--muted);margin-top:10px;flex-wrap:wrap}
+  .leyenda i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+  .caso{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:end}
+  .caso p{margin:0;line-height:1.65}
+  footer{margin:64px 0 40px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.8}
+  footer a{color:var(--ink)}
+  .cargando{opacity:.4;transition:opacity .2s}
+  svg text{font-family:Inter,sans-serif}
+  @media(max-width:720px){
+    .titulo{font-size:34px;margin-top:22px}.frase{font-size:18px}.respuesta h2{font-size:27px}
+    .datos{grid-template-columns:1fr 1fr}.dato:nth-child(3){padding-left:0;border-left:0}.dato:nth-child(n+3){border-top:1px solid var(--line)}
+    .caso{grid-template-columns:1fr}
+  }
 </style>
 </head>
 <body>
-<header>
-  <span class="marca">Cosecha Ruta</span>
-  <span class="tag">Del lote al puerto, con datos reales</span>
-  <span class="der" id="actualizado"></span>
-</header>
-<div class="app">
-  <aside>
-    <h2>Tu viaje</h2>
-    <div class="campo"><label for="origen">Localidad del campo</label><select id="origen"></select></div>
-    <div class="campo"><label for="destino">Terminal de destino</label><select id="destino"></select></div>
-    <div class="dos">
-      <div class="campo"><label for="camiones">Camiones</label><input id="camiones" type="number" min="1" max="50" value="3"></div>
-      <div class="campo"><label for="grano">Grano</label><select id="grano"><option value="soja">Soja</option><option value="trigo">Trigo</option><option value="maiz">Maíz</option></select></div>
-    </div>
-    <div class="sep"></div>
-    <h2>Cupo STOP</h2>
-    <div class="dos">
-      <div class="campo"><label for="dia">Día</label><select id="dia"><option value="0">Hoy</option><option value="1" selected>Mañana</option><option value="2">Pasado</option></select></div>
-      <div class="campo"><label for="desde">Desde las</label><select id="desde"></select></div>
-    </div>
-    <button class="prim" id="analizar">Analizar viaje</button>
-    <p class="ayuda">El productor también puede consultarlo por WhatsApp, por ejemplo: <i>“tengo cupo mañana de 6 a 8 en Timbúes, 3 camiones de soja desde Casilda”</i>.</p>
-  </aside>
+<div class="wrap">
+  <nav><span class="marca">Cosecha Ruta</span><span id="actualizado">Gran Rosario</span></nav>
 
-  <main id="main">
-    <div class="veredicto" id="veredicto">
-      <div class="kick">Recomendación</div>
-      <h1 id="vTitulo">Analizando…</h1>
-      <p id="vTexto"></p>
-    </div>
+  <h1 class="titulo">¿Llegás a tu cupo?</h1>
+  <p class="bajada">Cruzamos la lluvia de tu zona, el estado de los puertos y tu turno del STOP para decirte cuándo sacar el camión del lote.</p>
 
-    <div class="kpis">
-      <div class="kpi"><div class="t">Camino de tierra</div><div class="v" id="kCamino">—</div><div class="s" id="kCaminoS"></div></div>
-      <div class="kpi"><div class="t">Puertos del Gran Rosario</div><div class="v num" id="kPuerto">—</div><div class="s" id="kPuertoS"></div></div>
-      <div class="kpi"><div class="t">Carga en juego</div><div class="v num" id="kPlata">—</div><div class="s" id="kPlataS"></div></div>
-      <div class="kpi"><div class="t">Ventana para pulverizar</div><div class="v" id="kDron">—</div><div class="s" id="kDronS"></div></div>
-    </div>
+  <div class="frase">
+    Salgo de <select id="origen"></select> hacia <select id="destino"></select>
+    con <input id="camiones" type="number" min="1" max="50" value="3"> camiones de
+    <select id="grano"><option value="soja">soja</option><option value="trigo">trigo</option><option value="maiz">maíz</option></select>.
+    Mi cupo es <select id="dia"><option value="0">hoy</option><option value="1" selected>mañana</option><option value="2">pasado mañana</option></select>
+    a las <select id="desde"></select>.
+  </div>
+  <div class="acciones"><button id="analizar">Ver recomendación</button><small>También funciona por WhatsApp.</small></div>
 
-    <div class="grid2">
-      <div class="card">
-        <h3>Recorrido</h3>
-        <div class="sub" id="mapaSub"></div>
-        <div id="mapa"></div>
-        <label class="toggle"><input type="checkbox" id="sat"> Humedad del suelo satelital (NASA SMAP, 9 km, datos de hace 2 días)</label>
+  <div id="main">
+    <div class="respuesta">
+      <div class="estado"><span class="punto" id="punto"></span><span id="estadoTxt">Analizando</span></div>
+      <h2 id="vTitulo">…</h2>
+      <p class="det" id="vTexto"></p>
+
+      <div class="datos">
+        <div class="dato"><div class="t">Camino de tierra</div><div class="v" id="kCamino">—</div><div class="s" id="kCaminoS"></div></div>
+        <div class="dato"><div class="t">Camiones en puertos</div><div class="v num" id="kPuerto">—</div><div class="s" id="kPuertoS"></div></div>
+        <div class="dato"><div class="t">Tu carga vale</div><div class="v num" id="kPlata">—</div><div class="s" id="kPlataS"></div></div>
+        <div class="dato"><div class="t">Para pulverizar</div><div class="v" id="kDron">—</div><div class="s" id="kDronS"></div></div>
       </div>
-      <div style="display:grid;gap:12px">
-        <div class="card">
-          <h3>Lluvia en el origen</h3>
-          <div class="sub">Milímetros por día · últimos 3 días y pronóstico</div>
-          <div id="graficoLluvia"></div>
-        </div>
-        <div class="card">
-          <h3>Pulverización · próximas 48 h</h3>
-          <div class="sub">Apta: viento 3–12 km/h, sin lluvia, Delta T 2–8 °C, de día</div>
-          <div class="tl" id="tl"></div>
-          <div class="tl-eje" id="tlEje"></div>
-          <div class="leyenda"><span><i style="background:var(--ok)"></i>Apta</span><span><i style="background:#d9a988"></i>Viento, ráfagas o humedad</span><span><i style="background:#9ab6c9"></i>Lluvia</span><span><i style="background:#e7e4dc"></i>Noche</span></div>
-        </div>
-      </div>
+
+      <div id="mapa"></div>
+      <div class="bajo-mapa"><span id="mapaSub"></span><label><input type="checkbox" id="sat"> Humedad del suelo satelital (NASA)</label></div>
     </div>
 
-    <div class="card caso" id="caso" style="display:none;margin-bottom:18px">
-      <h3>Caso real en tu zona</h3>
-      <div class="sub" id="casoSub"></div>
-      <div class="fila">
-        <div id="casoGrafico" style="flex:1;min-width:260px"></div>
-        <p id="casoTexto" style="flex:1;min-width:240px;margin:0;line-height:1.6"></p>
-      </div>
-    </div>
+    <section class="bloque">
+      <h3>Lluvia en el origen</h3>
+      <p class="sub">Milímetros por día. Últimos tres días y pronóstico.</p>
+      <div id="graficoLluvia"></div>
+    </section>
 
-    <div class="fuentes">
-      <b style="color:var(--ink)">Fuentes de datos</b> ·
-      Lluvia, pronóstico horario e historial: <a href="https://open-meteo.com" target="_blank">Open-Meteo</a> ·
-      Camiones en playas portuarias (posición 7 h): <a href="https://www.bcr.com.ar/es/mercados/mercado-de-granos/informacion-comercial/informacion-comercial" target="_blank">Bolsa de Comercio de Rosario</a> ·
-      Precios: <a href="https://www.bcr.com.ar/es/mercados/mercado-de-granos/cotizaciones/cotizaciones-locales-0" target="_blank">Cámara Arbitral de Cereales de Rosario</a> ·
-      Flete: tarifa orientativa Fetra (feb-2026, $64.800/t a 400 km, ajustada por distancia) ·
-      Humedad del suelo: <a href="https://earthdata.nasa.gov/gibs" target="_blank">NASA GIBS / SMAP</a> ·
-      Cupos: Sistema de Turnos Obligatorio para Puertos (STOP).
-      <br>Estimaciones propias: estado del camino según la lluvia acumulada, tiempo de viaje y margen de llegada. Aleph Hackathon Rosario · 28/11/2026.
-    </div>
-  </main>
+    <section class="bloque">
+      <h3>Ventanas para pulverizar</h3>
+      <p class="sub">Próximas 48 horas. Viento entre 3 y 12 km/h, sin lluvia, humedad adecuada y de día.</p>
+      <div class="tl" id="tl"></div>
+      <div class="tl-eje" id="tlEje"></div>
+      <div class="leyenda"><span><i style="background:var(--ok)"></i>Apta</span><span><i style="background:#dcb49a"></i>Viento o humedad</span><span><i style="background:#a9c0cf"></i>Lluvia</span><span><i style="background:#ebe8e1"></i>Noche</span></div>
+    </section>
+
+    <section class="bloque" id="caso" style="display:none">
+      <h3>Un caso real en tu zona</h3>
+      <p class="sub" id="casoSub"></p>
+      <div class="caso"><div id="casoGrafico"></div><p id="casoTexto"></p></div>
+    </section>
+  </div>
+
+  <footer>
+    <b style="color:var(--ink)">Datos</b> — Lluvia y pronóstico: <a href="https://open-meteo.com" target="_blank">Open-Meteo</a>.
+    Camiones en playas portuarias: <a href="https://www.bcr.com.ar/es/mercados/mercado-de-granos/informacion-comercial/informacion-comercial" target="_blank">Bolsa de Comercio de Rosario</a>.
+    Precios: <a href="https://www.bcr.com.ar/es/mercados/mercado-de-granos/cotizaciones/cotizaciones-locales-0" target="_blank">Cámara Arbitral de Cereales de Rosario</a>.
+    Flete: tarifa orientativa Fetra (feb-2026), ajustada por distancia.
+    Humedad del suelo: <a href="https://earthdata.nasa.gov/gibs" target="_blank">NASA SMAP</a>.
+    El estado del camino y el horario de salida son estimaciones propias.<br>
+    Aleph Hackathon Rosario · 28 de noviembre de 2026.
+  </footer>
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const ORIGENES=["Casilda","Marcos Juárez","Venado Tuerto","Cañada de Gómez","Firmat","Arequito","Totoras","Las Rosas","Armstrong","Rufino","Pergamino","Bell Ville","Leones","Pujato","Chabás","Carcarañá","El Trébol","Corral de Bustos"];
-const DESTINOS=[["Timbues","Timbúes"],["Puerto General San Martin","Puerto Gral. San Martín"],["San Lorenzo","San Lorenzo"],["Rosario","Rosario"],["General Lagos","General Lagos"],["Arroyo Seco","Arroyo Seco"]];
+const DESTINOS=[["Timbues","Timbúes"],["Puerto General San Martin","Puerto San Martín"],["San Lorenzo","San Lorenzo"],["Rosario","Rosario"],["General Lagos","General Lagos"],["Arroyo Seco","Arroyo Seco"]];
 const $=id=>document.getElementById(id);
 ORIGENES.forEach(n=>$('origen').add(new Option(n,n)));
 DESTINOS.forEach(([v,n])=>$('destino').add(new Option(n,v)));
 for(let h=0;h<24;h++)$('desde').add(new Option(String(h).padStart(2,'0')+':00',h));
 $('desde').value='6';
+// el select se ajusta al ancho del texto elegido
+function ajustar(s){const m=document.createElement('span');m.style.cssText='position:absolute;visibility:hidden;font:500 20px Inter';m.textContent=s.options[s.selectedIndex].text;document.body.appendChild(m);s.style.width=(m.offsetWidth+12)+'px';m.remove()}
+document.querySelectorAll('.frase select').forEach(s=>{ajustar(s);s.addEventListener('change',()=>{ajustar(s);analizar()})});
+$('camiones').addEventListener('change',analizar);
 
 const fmt=n=>Number(n).toLocaleString('es-AR');
-const millones=v=>'$ '+(v/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+' M';
-const fecha=iso=>{const [y,m,d]=iso.slice(0,10).split('-');return `${d}/${m}`};
+const millones=v=>'$'+(v/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+' M';
+const fecha=iso=>{const [y,m,d]=iso.slice(0,10).split('-');return `${+d}/${+m}`};
 const HEX={ok:'#2f5d3a',warn:'#a8641b',bad:'#a63d2a'};
 const COLOR={transitable:HEX.ok,'con precaución':HEX.warn,intransitable:HEX.bad};
 const RIESGO={bajo:HEX.ok,medio:HEX.warn,alto:HEX.bad};
 
-const mapa=L.map('mapa',{scrollWheelZoom:false}).setView([-33,-61],8);
+const mapa=L.map('mapa',{scrollWheelZoom:false,attributionControl:true}).setView([-33,-61],8);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapa);
 const capa=L.layerGroup().addTo(mapa);
 const fechaSat=new Date(Date.now()-2*864e5).toISOString().slice(0,10);
 const sat=L.tileLayer(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/SMAP_L3_Passive_Enhanced_Day_Soil_Moisture/default/${fechaSat}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`,{maxNativeZoom:6,maxZoom:19,opacity:.55,attribution:'NASA GIBS'});
 $('sat').onchange=e=>e.target.checked?sat.addTo(mapa):mapa.removeLayer(sat);
 
-function barras(serie,{alto=120,resaltar=-1,futuroDesde=99}={}){
-  const w=Math.max(280,serie.length*44), max=Math.max(10,...serie.map(x=>x.mm)), bw=w/serie.length;
+function barras(serie,{alto=100,resaltar=-1,futuroDesde=99}={}){
+  const w=Math.max(300,serie.length*48), max=Math.max(10,...serie.map(x=>x.mm)), bw=w/serie.length;
   return `<svg viewBox="0 0 ${w} ${alto+34}" width="100%" height="${alto+34}" preserveAspectRatio="none">
-    ${serie.map((x,i)=>{const h=Math.max(1,x.mm/max*alto), c=i===resaltar?HEX.bad:i>=futuroDesde?'#c4d4df':'#3c6e8f';
-      return `<rect x="${i*bw+bw*.2}" y="${alto-h+10}" width="${bw*.6}" height="${h}" rx="2" fill="${c}"/>
-      <text x="${i*bw+bw/2}" y="${alto-h+4}" font-size="11" text-anchor="middle" fill="#1c1b19">${x.mm?x.mm:''}</text>
-      <text x="${i*bw+bw/2}" y="${alto+26}" font-size="11" text-anchor="middle" fill="#6d6b65">${x.etiqueta||fecha(x.fecha)}</text>`}).join('')}
-    <line x1="0" x2="${w}" y1="${alto+10}" y2="${alto+10}" stroke="#e5e2da"/></svg>`;
+    ${serie.map((x,i)=>{const h=Math.max(1.5,x.mm/max*alto), c=i===resaltar?HEX.bad:i>=futuroDesde?'#c9d6df':'#5b7f99';
+      return `<rect x="${i*bw+bw*.28}" y="${alto-h+12}" width="${bw*.44}" height="${h}" rx="1.5" fill="${c}"/>
+      <text x="${i*bw+bw/2}" y="${alto-h+6}" font-size="11" text-anchor="middle" fill="#171614">${x.mm?x.mm:''}</text>
+      <text x="${i*bw+bw/2}" y="${alto+28}" font-size="11" text-anchor="middle" fill="#77746d">${x.etiqueta||fecha(x.fecha)}</text>`}).join('')}
+    <line x1="0" x2="${w}" y1="${alto+12}" y2="${alto+12}" stroke="#e8e5de"/></svg>`;
 }
 const hoyAR=()=>new Date(Date.now()-3*3600e3);
 function diaRel(iso){const d=Date.parse(iso.slice(0,10)+'T00:00:00Z'),h=hoyAR();const dd=Math.round((d-Date.UTC(h.getUTCFullYear(),h.getUTCMonth(),h.getUTCDate()))/864e5);return dd===0?'hoy':dd===1?'mañana':dd===2?'pasado mañana':fecha(iso)}
 
+let pidiendo=0;
 async function analizar(){
+  const yo=++pidiendo;
   $('main').classList.add('cargando');
   const q=new URLSearchParams({origen:$('origen').value,destino:$('destino').value,camiones:$('camiones').value,grano:$('grano').value,dia:$('dia').value,desde:$('desde').value});
   let r;
-  try{const res=await fetch('/api/tablero?'+q);r=await res.json();if(!res.ok)throw new Error(r.error)}catch(e){$('vTitulo').textContent='No pude consultar los datos ahora.';$('vTexto').textContent=e.message||'';$('main').classList.remove('cargando');return}
+  try{const res=await fetch('/api/tablero?'+q);r=await res.json();if(!res.ok)throw new Error(r.error)}catch(e){$('vTitulo').textContent='No pudimos consultar los datos ahora.';$('vTexto').textContent='Probá de nuevo en un momento.';$('main').classList.remove('cargando');return}
+  if(yo!==pidiendo)return;
   const p=r.planCupo, c=r.camino, grano=r.plata.grano==='maiz'?'maíz':r.plata.grano;
 
-  const v=$('veredicto');
-  if(p.yaPaso){v.style.borderLeftColor=HEX.warn;$('vTitulo').textContent='Ese cupo ya no se alcanza.';$('vTexto').textContent=`Para llegar a las ${p.franja.slice(0,5)} había que salir ${p.diaSalida} a las ${p.salida}. Pedí reprogramación en el STOP.`}
-  else if(p.riesgo==='alto'){v.style.borderLeftColor=HEX.bad;$('vTitulo').textContent='No conviene salir: riesgo alto de perder el cupo.';$('vTexto').textContent=`${p.motivo} Hay ${millones(r.plata.valorCarga)} de ${grano} en juego. Pedí reprogramación ahora para que la terminal reasigne el lugar.`}
-  else{v.style.borderLeftColor=RIESGO[p.riesgo];$('vTitulo').textContent=`Salí ${p.diaSalida} a las ${p.salida} para llegar a tu cupo.`;$('vTexto').textContent=`Cupo ${p.dia} de ${p.franja} en ${r.destino.nombre}${r.destino.empresas?' ('+r.destino.empresas+')':''}. Riesgo de perderlo: ${p.riesgo}. ${p.motivo}`}
+  let color, estado;
+  if(p.yaPaso){color=HEX.warn;estado='Cupo fuera de alcance';$('vTitulo').textContent='Ese cupo ya no se alcanza.';$('vTexto').textContent=`Para llegar a las ${p.franja.slice(0,5)} había que salir ${p.diaSalida} a las ${p.salida}. Pedí reprogramación en el STOP.`}
+  else if(p.riesgo==='alto'){color=HEX.bad;estado='Riesgo alto de perder el cupo';$('vTitulo').textContent='No conviene salir. Pedí reprogramar el cupo.';$('vTexto').textContent=`${p.motivo} Hay ${millones(r.plata.valorCarga)} de ${grano} en juego: reprogramar ahora libera el lugar para otro camión y evita que el tuyo quede encajado.`}
+  else{color=RIESGO[p.riesgo];estado=`Riesgo ${p.riesgo} de perder el cupo`;$('vTitulo').textContent=`Salí ${p.diaSalida} a las ${p.salida}.`;$('vTexto').textContent=`Llegás con margen a tu cupo de ${p.franja.replace(' a ','–')} en ${r.destino.nombre}${r.destino.empresas?' ('+r.destino.empresas+')':''}. ${p.motivo}`}
+  $('punto').style.background=color;$('estadoTxt').textContent=estado;
 
   $('kCamino').innerHTML=`<span style="color:${COLOR[c.estado]}">${c.estado[0].toUpperCase()+c.estado.slice(1)}</span>`;
-  $('kCaminoS').textContent=`${c.mmRecientes} mm en los últimos días${c.diasSecado?` · seco en ~${c.diasSecado} día${c.diasSecado>1?'s':''}`:''}`;
-  $('kPuerto').textContent=fmt(r.puerto.total)+' camiones';
-  $('kPuertoS').textContent=`en playas a las 7 h del ${r.puerto.fecha} · ${r.puerto.varSemana>=0?'+':''}${r.puerto.varSemana}% vs. semana anterior`;
+  $('kCaminoS').textContent=`${c.mmRecientes} mm de lluvia reciente${c.diasSecado?` · seco en ~${c.diasSecado} día${c.diasSecado>1?'s':''}`:''}`;
+  $('kPuerto').textContent=fmt(r.puerto.total);
+  $('kPuertoS').textContent=`en playas a las 7 h del ${r.puerto.fecha.slice(0,5)} · ${r.puerto.varSemana>=0?'+':''}${r.puerto.varSemana}% vs. semana pasada`;
   $('kPlata').textContent=millones(r.plata.valorCarga);
-  $('kPlataS').textContent=`${r.plata.toneladas} t de ${grano} a $ ${fmt(r.plata.precioTn)}/t (pizarra ${r.plata.fechaPrecio.slice(0,5)}) · flete orientativo $ ${fmt(r.plata.fleteTn)}/t`;
+  $('kPlataS').textContent=`${r.plata.toneladas} t a pizarra del ${r.plata.fechaPrecio.slice(0,5)} · flete ~$${fmt(r.plata.fleteTn)}/t`;
   const vb=r.ventanas&&r.ventanas.mejor;
-  if(vb){const fin=String((+vb.hasta.slice(11,13)+1)%24).padStart(2,'0');$('kDron').textContent=`${diaRel(vb.desde)} ${vb.desde.slice(11,16)}–${fin}:00`;$('kDronS').textContent=`${vb.horas} h seguidas aptas para dron o pulverizadora`}
-  else{$('kDron').textContent='Sin ventana';$('kDronS').textContent='Viento, lluvia o humedad fuera de rango en 48 h'}
-  $('actualizado').textContent=`Datos consultados a las ${hoyAR().toISOString().slice(11,16)} h`;
+  if(vb){const fin=String((+vb.hasta.slice(11,13)+1)%24).padStart(2,'0');$('kDron').textContent=`${diaRel(vb.desde)[0].toUpperCase()+diaRel(vb.desde).slice(1)}, ${+vb.desde.slice(11,13)} a ${+fin} h`;$('kDronS').textContent=`${vb.horas} horas seguidas aptas`}
+  else{$('kDron').textContent='Sin ventana';$('kDronS').textContent='Viento o lluvia fuera de rango'}
+  $('actualizado').textContent=`Actualizado ${hoyAR().toISOString().slice(11,16)} h`;
 
   capa.clearLayers();
   const o=[r.origen.lat,r.origen.lon], d=[r.destino.lat,r.destino.lon];
-  L.polyline([o,d],{color:COLOR[c.estado],weight:4,opacity:.9,dashArray:c.estado==='transitable'?null:'7 7'}).addTo(capa);
-  L.circleMarker(o,{radius:7,color:'#1c1b19',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip(r.origen.nombre,{permanent:true,direction:'left'}).addTo(capa);
-  L.circleMarker(d,{radius:7,color:'#1c1b19',weight:2,fillColor:'#1c1b19',fillOpacity:1}).bindTooltip(r.destino.nombre,{permanent:true,direction:'right'}).addTo(capa);
-  mapa.fitBounds([o,d],{padding:[60,60]});
-  $('mapaSub').textContent=`${r.origen.nombre} → ${r.destino.nombre} · ~${r.kmRuta} km · ${r.horasViaje} h de viaje`;
+  L.polyline([o,d],{color:COLOR[c.estado],weight:3,opacity:.95,dashArray:c.estado==='transitable'?null:'6 6'}).addTo(capa);
+  L.circleMarker(o,{radius:6,color:'#171614',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip(r.origen.nombre,{permanent:true,direction:'left'}).addTo(capa);
+  L.circleMarker(d,{radius:6,color:'#171614',weight:2,fillColor:'#171614',fillOpacity:1}).bindTooltip(r.destino.nombre,{permanent:true,direction:'right'}).addTo(capa);
+  mapa.fitBounds([o,d],{padding:[70,70]});
+  $('mapaSub').textContent=`${r.origen.nombre} → ${r.destino.nombre} · ${r.kmRuta} km · ${r.horasViaje} h de viaje`;
 
   const red=x=>Math.round(x*10)/10;
   const serie=[...r.clima.pasado.map(x=>({...x,mm:red(x.mm)})),{...r.clima.hoy,mm:red(r.clima.hoy.mm),etiqueta:'hoy'},...r.clima.proximos.map(x=>({...x,mm:red(x.mm)}))];
-  $('graficoLluvia').innerHTML=barras(serie,{alto:90,futuroDesde:4});
+  $('graficoLluvia').innerHTML=barras(serie,{alto:80,futuroDesde:4});
 
-  if(r.ventanas){const col=x=>x.apta?HEX.ok:x.motivo==='de noche'?'#e7e4dc':x.motivo==='lluvia'?'#9ab6c9':'#d9a988';
-    $('tl').innerHTML=r.ventanas.horas.map(x=>`<div style="background:${col(x)}" title="${diaRel(x.hora)} ${x.hora.slice(11,16)} · viento ${x.viento} km/h, ráfagas ${x.rafagas} · ${x.temp} °C · HR ${x.hr}% · ΔT ${x.deltaT}${x.motivo?' · '+x.motivo:''}"></div>`).join('');
+  if(r.ventanas){const col=x=>x.apta?HEX.ok:x.motivo==='de noche'?'#ebe8e1':x.motivo==='lluvia'?'#a9c0cf':'#dcb49a';
+    $('tl').innerHTML=r.ventanas.horas.map(x=>`<div style="background:${col(x)}" title="${diaRel(x.hora)} ${x.hora.slice(11,16)} · viento ${x.viento} km/h, ráfagas ${x.rafagas} · ${x.temp} °C · humedad ${x.hr}%${x.motivo?' · '+x.motivo:' · apta'}"></div>`).join('');
     const hs=r.ventanas.horas, m=hs[Math.floor(hs.length/2)], u=hs[hs.length-1];
-    $('tlEje').innerHTML=`<span>${diaRel(hs[0].hora)} ${hs[0].hora.slice(11,16)}</span><span>${diaRel(m.hora)} ${m.hora.slice(11,16)}</span><span>${diaRel(u.hora)} ${u.hora.slice(11,16)}</span>`}
+    $('tlEje').innerHTML=`<span>${diaRel(hs[0].hora)} ${+hs[0].hora.slice(11,13)} h</span><span>${diaRel(m.hora)} ${+m.hora.slice(11,13)} h</span><span>${diaRel(u.hora)} ${+u.hora.slice(11,13)} h</span>`}
 
   const t=r.tormenta;
   if(t){$('caso').style.display='block';
-    const idx=t.serie.findIndex(x=>x.fecha===t.fecha);
-    $('casoSub').textContent=`Última tormenta fuerte registrada en ${r.origen.nombre}: ${fecha(t.fecha)}`;
-    $('casoGrafico').innerHTML=barras(t.serie,{alto:80,resaltar:idx});
-    const ct=t.caminoAlDiaSiguiente;
-    $('casoTexto').innerHTML=`El <b>${fecha(t.fecha)}</b> llovieron <b>${t.mm} mm</b> en ${r.origen.nombre} (${t.mm7dias} mm en la semana). A la mañana siguiente el camino de tierra quedó <b style="color:${COLOR[ct.estado]}">${ct.estado}</b>${ct.diasSecado?` y tardaba unos <b>${ct.diasSecado} días</b> en secarse`:''}.<br><br>Ese día, a las 6 de la mañana, Cosecha Ruta le habría avisado a cada productor con cupo que no saliera y le habría propuesto reprogramar, antes de que el camión quedara encajado.`;
+    const idx=t.serie.findIndex(x=>x.fecha===t.fecha), ct=t.caminoAlDiaSiguiente;
+    $('casoSub').textContent=`La última tormenta fuerte registrada en ${r.origen.nombre} fue el ${fecha(t.fecha)}.`;
+    $('casoGrafico').innerHTML=barras(t.serie,{alto:70,resaltar:idx});
+    $('casoTexto').innerHTML=`Ese día llovieron <b>${t.mm} mm</b> (${t.mm7dias} mm en la semana). A la mañana siguiente el camino de tierra quedó <b style="color:${COLOR[ct.estado]}">${ct.estado}</b>${ct.diasSecado?` por unos ${ct.diasSecado} días`:''}. A las 6 de la mañana, Cosecha Ruta le habría avisado a cada productor con cupo que no saliera, y le habría propuesto reprogramar.`;
   } else $('caso').style.display='none';
   $('main').classList.remove('cargando');
 }
