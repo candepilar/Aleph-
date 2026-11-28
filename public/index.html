@@ -24,6 +24,7 @@
   .msg{max-width:88%;padding:9px 12px;border-radius:10px;font-size:14px;line-height:1.42;white-space:pre-wrap}
   .yo{align-self:flex-end;background:var(--wa);border-bottom-right-radius:3px}
   .bot{align-self:flex-start;background:#fff;border:1px solid var(--linea);border-bottom-left-radius:3px}
+  .reservar{align-self:flex-start;font:inherit;font-size:13px;border:0;background:#5b6b2f;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer}
   .ejemplos{padding:8px 12px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--linea)}
   .ejemplos button{font:inherit;font-size:12px;border:1px solid var(--linea);background:#fff;border-radius:14px;padding:5px 10px;cursor:pointer;color:var(--tierra)}
   .ejemplos button:hover{border-color:var(--soja)}
@@ -47,6 +48,7 @@
 <header>
   <h1>¿Cuándo mando el camión?</h1>
   <p>El productor escribe por WhatsApp. Le contestamos si el camino está transitable y a qué hora conviene salir al puerto.</p>
+  <a href="/terminal.html" target="_blank" style="margin-left:auto;color:#5b6b2f;font-size:14px">Panel de la terminal →</a>
 </header>
 <main>
   <section class="chat">
@@ -115,6 +117,20 @@ async function enviar(texto, simular){
     const j=await r.json();
     if(!r.ok){ b.innerHTML=wa(j.error||'No entendí el mensaje.'); return; }
     b.innerHTML=wa(j.texto); dibujar(j);
+    if(j.mejor){
+      const btn=document.createElement('button'); btn.className='reservar';
+      btn.textContent=`Reservar turno ${j.mejor.dia} ${j.mejor.llegada} en ${j.destino.nombre}`;
+      btn.onclick=()=>{
+        const carga=`${j.camiones} ${j.camiones>1?'camiones':'camión'}${j.grano?' de '+j.grano:''}`;
+        let t=[];try{t=JSON.parse(localStorage.getItem('turnos')||'[]')}catch(e){}
+        t.push({hora:j.mejor.llegada,origen:j.origen.nombre,destino:j.destino.nombre,carga});
+        try{localStorage.setItem('turnos',JSON.stringify(t))}catch(e){}
+        btn.remove();
+        const cod='CR-'+Math.random().toString(36).slice(2,6).toUpperCase();
+        burbuja(`✅ *Turno reservado*\n${j.destino.nombre}, ${j.mejor.dia} a las ${j.mejor.llegada}\n${carga} desde ${j.origen.nombre}\nCódigo: *${cod}*\n\nMostrá este código en el ingreso. Si cambia el clima, te aviso.`,'bot');
+      };
+      $m.appendChild(btn); $m.scrollTop=$m.scrollHeight;
+    }
   }catch(e){ b.textContent='No pude consultar ahora. Probá de nuevo.'; }
 }
 document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const t=document.getElementById('txt');enviar(t.value);t.value='';});

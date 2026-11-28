@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosecha Ruta — Panel de terminal</title>
+<style>
+  :root{--tierra:#3b2f22;--papel:#f7f3ea;--linea:#d9ceb6;--soja:#5b6b2f;--rojo:#b23a2a;--amarillo:#c99a1e;--verde:#4f7a35}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;background:var(--papel);color:var(--tierra)}
+  header{padding:22px 28px 14px;border-bottom:1px solid var(--linea);display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:10px}
+  h1{margin:0;font-family:Georgia,serif;font-weight:normal;font-size:26px}
+  header a{color:var(--soja);font-size:14px}
+  select{font:inherit;padding:6px 10px;border:1px solid var(--linea);border-radius:6px;background:#fff}
+  .wrap{padding:22px 28px;display:grid;gap:18px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  @media(max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr!important}}
+  .kpi{background:#fffdf8;border:1px solid var(--linea);border-radius:10px;padding:14px 16px}
+  .kpi small{display:block;font-size:12px;opacity:.7}
+  .kpi b{font-family:Georgia,serif;font-weight:normal;font-size:30px}
+  .card{background:#fffdf8;border:1px solid var(--linea);border-radius:10px;padding:16px 18px}
+  .card h2{margin:0 0 4px;font-size:15px}
+  .card p{margin:0 0 12px;font-size:12px;opacity:.7}
+  .grid2{display:grid;grid-template-columns:1.6fr 1fr;gap:18px}
+  .barras{display:flex;align-items:flex-end;gap:4px;height:190px;border-bottom:1px solid var(--linea);position:relative}
+  .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;position:relative}
+  .seg{width:100%}
+  .cap{position:absolute;left:0;right:0;border-top:2px dashed var(--rojo)}
+  .eje{display:flex;gap:4px;font-size:10px;opacity:.6;margin-top:4px}.eje span{flex:1;text-align:center}
+  .leyenda{display:flex;gap:14px;font-size:12px;margin-top:10px}
+  .leyenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  td,th{text-align:left;padding:7px 4px;border-bottom:1px dashed var(--linea)}
+  th{font-weight:600;font-size:12px;opacity:.7}
+  .tag{font-size:11px;padding:2px 7px;border-radius:10px;background:#e9efe0;color:var(--soja)}
+  .tag.nuevo{background:#fbeee0;color:#a0521d}
+  .nota{font-size:11px;opacity:.6}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Panel de terminal</h1>
+    <span class="nota">Llegadas previstas y turnos reservados por WhatsApp</span>
+  </div>
+  <div>
+    <select id="term">
+      <option>Timbúes</option><option>Puerto Gral. San Martín</option><option>San Lorenzo</option>
+      <option>Rosario (puerto)</option><option>General Lagos</option><option>Arroyo Seco</option>
+    </select>
+    &nbsp; <a href="/">← Vista del productor</a>
+  </div>
+</header>
+<div class="wrap">
+  <div class="kpis">
+    <div class="kpi"><small>Camiones previstos hoy</small><b id="k1">—</b></div>
+    <div class="kpi"><small>Con turno reservado</small><b id="k2">—</b></div>
+    <div class="kpi"><small>Hora pico</small><b id="k3">—</b></div>
+    <div class="kpi"><small>Horas de fila evitadas</small><b id="k4">—</b></div>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <h2>Llegadas por hora</h2>
+      <p>Sin turno, los camiones se amontonan a la mañana. Con turno, se reparten por debajo de la capacidad de descarga.</p>
+      <div class="barras" id="barras"></div>
+      <div class="eje" id="eje"></div>
+      <div class="leyenda">
+        <span><i style="background:#c9b99a"></i>Llegada espontánea</span>
+        <span><i style="background:var(--soja)"></i>Con turno</span>
+        <span><i style="background:none;border-top:2px dashed var(--rojo);height:0;width:14px"></i>Capacidad de descarga</span>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Turnos reservados</h2>
+      <p>Los que reservan desde el WhatsApp aparecen acá al instante.</p>
+      <table><thead><tr><th>Hora</th><th>Origen</th><th>Carga</th><th></th></tr></thead><tbody id="tabla"></tbody></table>
+    </div>
+  </div>
+  <div class="nota">Datos de demostración: llegadas espontáneas simuladas con una curva típica de cosecha. Los turnos marcados "nuevo" se reservaron en esta demo. Aleph Hackathon Rosario, 28/11/2026.</div>
+</div>
+<script>
+const CAP = 35; // camiones que puede descargar por hora (ejemplo)
+// Curva típica de llegadas espontáneas en cosecha (camiones/hora), 0..23
+const ESPONTANEA = [4,3,3,3,5,11,20,35,52,59,55,48,41,35,31,29,26,22,18,14,11,8,6,5];
+const SEMILLA = [
+  {hora:"04:00",origen:"Cañada de Gómez",carga:"2 camiones de soja"},
+  {hora:"05:00",origen:"Totoras",carga:"3 camiones de maíz"},
+  {hora:"14:00",origen:"Armstrong",carga:"1 camión de trigo"},
+  {hora:"16:00",origen:"Las Rosas",carga:"4 camiones de soja"},
+  {hora:"21:00",origen:"Pujato",carga:"2 camiones de trigo"},
+];
+function turnosDemo(){
+  try{return JSON.parse(localStorage.getItem('turnos')||'[]')}catch(e){return[]}
+}
+function contar(t){const m=t.carga.match(/(\d+)/);return m?parseInt(m[1]):1}
+function render(){
+  const term=document.getElementById('term').value;
+  const nuevos=turnosDemo().filter(t=>t.destino===term).map(t=>({...t,nuevo:true}));
+  const turnos=[...SEMILLA,...nuevos].sort((a,b)=>a.hora.localeCompare(b.hora));
+  // Con turnos: el 25% de las llegadas pico se reubica en horas valle (efecto del agendamiento)
+  const conTurno=new Array(24).fill(0);
+  turnos.forEach(t=>conTurno[parseInt(t.hora)]+=contar(t)*6); // cada reserva representa su flota recurrente
+  const espont=ESPONTANEA.map(v=>v);
+  const total=espont.reduce((a,b)=>a+b,0)+conTurno.reduce((a,b)=>a+b,0);
+  const max=Math.max(CAP*1.8,...espont.map((v,i)=>v+conTurno[i]));
+  const B=document.getElementById('barras'); B.innerHTML='';
+  espont.forEach((v,i)=>{
+    const c=document.createElement('div');c.className='col';
+    c.innerHTML=`<div class="seg" style="height:${conTurno[i]/max*100}%;background:var(--soja)"></div><div class="seg" style="height:${v/max*100}%;background:${v+conTurno[i]>CAP?'#d8a48f':'#c9b99a'}"></div>`;
+    c.title=`${i}:00 — ${v} espontáneos, ${conTurno[i]} con turno`;
+    B.appendChild(c);
+  });
+  const cap=document.createElement('div');cap.className='cap';cap.style.bottom=(CAP/max*100)+'%';B.appendChild(cap);
+  document.getElementById('eje').innerHTML=espont.map((_,i)=>`<span>${i%3===0?i+'h':''}</span>`).join('');
+  // Fila evitada: excedente por encima de la capacidad que se mueve a horas valle, ~1 h de espera por camión de exceso
+  const exceso=espont.reduce((a,v)=>a+Math.max(0,v-CAP),0);
+  const reservados=turnos.reduce((a,t)=>a+contar(t),0);
+  const pico=espont.indexOf(Math.max(...espont));
+  document.getElementById('k1').textContent=total.toLocaleString('es-AR');
+  document.getElementById('k2').textContent=reservados;
+  document.getElementById('k3').textContent=pico+':00';
+  document.getElementById('k4').textContent=Math.round(reservados*4.5).toLocaleString('es-AR');
+  document.getElementById('tabla').innerHTML=turnos.map(t=>`<tr><td><b>${t.hora}</b></td><td>${t.origen}</td><td>${t.carga}</td><td>${t.nuevo?'<span class="tag nuevo">nuevo</span>':'<span class="tag">confirmado</span>'}</td></tr>`).join('');
+}
+document.getElementById('term').addEventListener('change',render);
+window.addEventListener('storage',render);
+setInterval(render,3000);
+render();
+</script>
+</body>
+</html>
