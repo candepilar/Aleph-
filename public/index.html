@@ -169,6 +169,7 @@
 
   <div class="tabs" id="tabs">
     <button class="activa" data-v="puerto">Llegar al puerto</button>
+    <button data-v="campo">Mi campo · satélite</button>
     <button data-v="maquinaria">Maquinaria compartida</button>
     <button data-v="dronv">Repuesto por dron</button>
   </div>
@@ -228,6 +229,16 @@
   </div>
 
   </div>
+  <div class="vista" id="v-campo">
+    <h1 class="titulo">El agua de tu lote, vista desde el espacio.</h1>
+    <p class="bajada">Con el radar de la NASA (OPERA DSWx-S1, derivado de Sentinel-1) medimos qué parte de cada lote está bajo agua, aunque haya nubes. Ese dato decide todo lo demás: si sale el camión, si conviene reprogramar el cupo, embolsar o mandar el dron.</p>
+    <ol class="pasos"><li><b>El radar mide</b> el agua de tu lote en cada pasada, cada 6 a 12 días.</li><li><b>Cosecha Ruta decide</b>: sacar el camión, reprogramar el cupo, embolsar o pulverizar.</li><li><b>Te avisa por WhatsApp</b> y gestiona la máquina o el turno.</li></ol>
+    <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden">
+      <iframe src="/napa/index.html" title="Napa: agua por lote con radar de la NASA" style="width:100%;height:640px;border:0;display:block" loading="lazy"></iframe>
+    </div>
+    <div class="acciones"><a href="/napa/index.html" target="_blank" style="color:var(--ink);font-size:14px">Abrir el visor completo ↗</a><small>Tocá un punto del mapa para ver la constancia de ese campo con datos de la NASA.</small></div>
+  </div>
+
   <div class="vista" id="v-maquinaria">
     <h1 class="titulo">La máquina que necesitás, cerca.</h1>
     <p class="bajada">Inspirado en Hello Tractor: contratistas y productores publican su maquinaria libre, y quien la necesita la encuentra por distancia y la pide por WhatsApp.</p>
@@ -278,7 +289,7 @@
     Precios: <a href="https://www.bcr.com.ar/es/mercados/mercado-de-granos/cotizaciones/cotizaciones-locales-0" target="_blank">Cámara Arbitral de Cereales de Rosario</a>.
     Flete: tarifa orientativa Fetra (feb-2026), ajustada por distancia.
     Humedad del suelo: <a href="https://earthdata.nasa.gov/gibs" target="_blank">NASA SMAP</a>.
-    Maquinaria: publicada por los propios usuarios (base de datos en vivo). Dron: parámetros de referencia de Zipline (101 km/h de crucero, hasta 1,75 kg de carga, 160 km ida y vuelta); viento actual de Open-Meteo. Operar drones fuera de la vista requiere autorización de la ANAC.
+    Agua por lote: módulo Napa (NASA OPERA DSWx-S1), desarrollado por Candela Lagar para el NASA Space Apps Challenge 2026 e integrado hoy. Maquinaria: publicada por los propios usuarios (base de datos en vivo). Dron: parámetros de referencia de Zipline (101 km/h de crucero, hasta 1,75 kg de carga, 160 km ida y vuelta); viento actual de Open-Meteo. Operar drones fuera de la vista requiere autorización de la ANAC.
     El estado del camino, el horario de salida y los tiempos de entrega son estimaciones propias.<br>
     Aleph Hackathon Rosario · 28 de noviembre de 2026.
   </footer>

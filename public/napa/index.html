@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Napa · lo que el radar de la NASA vio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+:root{--bg:#081018;--panel:rgba(10,18,28,.86);--ink:#eef2f5;--ink2:#a9b4bf;--ink3:#6f7c88;--line:rgba(255,255,255,.12);
+  --agua:#3d8bff;--veg:#a07cff;--red:#ff5a4f;--amb:#f2a93b;--grn:#3fbf7f;--disp:"Space Grotesk",Inter,system-ui,sans-serif}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+#mapL,#mapR{position:absolute;inset:0}#mapR{clip-path:inset(0 0 0 50%)}
+body:not(.a1) #mapL{visibility:hidden}body:not(.a1) #mapR{clip-path:none}
+.maplibregl-ctrl-attrib{font-size:10px;background:rgba(0,0,0,.45)!important;color:#bbb}.maplibregl-ctrl-attrib a{color:#ddd}
+header{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:18px;padding:14px 20px;z-index:20;background:linear-gradient(#081018ee,#08101800)}
+.logo{font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:.04em}.logo small{font-weight:400;color:var(--ink3);font-size:12px;margin-left:8px;letter-spacing:0}
+nav{display:flex;gap:6px}nav button{font:500 13px var(--disp);color:var(--ink2);background:transparent;border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer}
+nav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sp{flex:1}.ico{background:transparent;border:1px solid var(--line);color:var(--ink2);border-radius:99px;padding:6px 12px;cursor:pointer;font:13px Inter}
+.titulo{position:absolute;left:24px;top:70px;z-index:10;max-width:560px;pointer-events:none}
+.titulo h1{font:600 38px/1.08 var(--disp);margin:0;letter-spacing:-.02em;text-shadow:0 2px 18px #000a}.titulo p{color:var(--ink2);font-size:16px;line-height:1.45;margin:10px 0 0;text-shadow:0 1px 8px #000}
+.lado{position:absolute;top:150px;z-index:10;font:600 12px var(--disp);letter-spacing:.08em;text-transform:uppercase;background:var(--panel);border:1px solid var(--line);padding:8px 12px;border-radius:8px}
+.lado small{display:block;font:400 12px Inter;letter-spacing:0;text-transform:none;color:var(--ink2);margin-top:2px}
+#ladoL{left:24px;top:auto;bottom:190px}#ladoR{right:24px;top:auto;bottom:190px;text-align:right}
+body:not(.a1) .solo1,body:not(.a2) .solo2,body:not(.a3) .solo3{display:none!important}
+#swipe{position:absolute;top:0;bottom:0;left:50%;width:0;z-index:12}
+#swipe:before{content:"";position:absolute;top:0;bottom:0;left:-1px;width:2px;background:#fff;box-shadow:0 0 12px #000}
+#swipe i{position:absolute;top:50%;left:-22px;width:44px;height:44px;margin-top:-22px;border-radius:50%;background:#fff;color:#081018;display:grid;place-items:center;font:700 16px var(--disp);cursor:ew-resize;box-shadow:0 2px 12px #0008}
+.barra{position:absolute;left:24px;right:24px;bottom:22px;z-index:15;display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 18px;backdrop-filter:blur(6px)}
+#play{width:52px;height:52px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:20px;cursor:pointer}
+.fechaBig{font:600 26px var(--disp)}.fechaBig small{display:block;font:400 12px Inter;color:var(--ink3)}
+.cont{text-align:right}.cont b{font:700 44px/1 var(--disp);color:var(--agua);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.cont span{font:500 18px var(--disp);color:var(--agua)}
+.cont small{display:block;color:var(--ink2);font-size:12px;margin-top:4px;max-width:330px;margin-left:auto}
+#spark{width:100%;height:64px;display:block;cursor:pointer}
+.lado2{position:absolute;left:24px;bottom:24px;z-index:12;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:16px;align-items:center;max-width:430px}
+#qr{background:#fff;border-radius:8px;padding:8px;line-height:0}#qr img{width:132px;height:132px;image-rendering:pixelated}
+.lado2 p{margin:0;color:var(--ink2);font-size:13px;line-height:1.45}.lado2 b{color:var(--ink);font:600 16px var(--disp);display:block;margin-bottom:4px}
+#cert{position:absolute;right:20px;top:70px;bottom:20px;width:400px;z-index:18;background:#f7f6f2;color:#16191c;border-radius:16px;box-shadow:0 10px 40px #000a;overflow:auto;display:none;padding:22px}
+#cert.on{display:block;animation:entra .35s ease}@keyframes entra{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+#cert .x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:22px;cursor:pointer;color:#888}
+.ce-k{font:600 11px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:#7a8088}
+.ce-h{font:700 24px/1.15 var(--disp);margin:6px 0 4px;letter-spacing:-.01em}.ce-s{color:#555c63;font-size:13px}
+.ce-est{border-radius:12px;padding:14px;margin:14px 0;color:#fff}.ce-est b{font:700 22px/1.15 var(--disp);display:block}.ce-est small{opacity:.9;font-size:13px}
+.ce-r{background:#c8372d}.ce-a{background:#b07408}.ce-g{background:#2f7d4f}.ce-x{background:#868c92}
+.ce-kp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ce-kp div{background:#fff;border:1px solid #e2e0d9;border-radius:10px;padding:10px}.ce-kp small{display:block;color:#555c63;font-size:11px}.ce-kp b{font:700 26px var(--disp)}
+.tira{display:flex;gap:3px;margin:12px 0 4px}.tira i{flex:1;height:34px;border-radius:4px;position:relative}.tira i.c:after{content:"";position:absolute;left:50%;bottom:-6px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#16191c}
+.tiraF{display:flex;justify-content:space-between;font-size:11px;color:#7a8088}
+.ce-ev{font-size:12px;color:#555c63;line-height:1.5;margin-top:14px;border-top:1px solid #e2e0d9;padding-top:12px}.ce-ev a{color:#2f6fd6}
+.ce-ev ol{margin:6px 0 0;padding-left:18px;max-height:120px;overflow:auto}
+.ce-btn{margin-top:12px;display:flex;gap:8px}.ce-btn button{font:500 13px Inter;border:1px solid #d6d3ca;background:#fff;border-radius:8px;padding:8px 12px;cursor:pointer}
+.ce-btn button.pri{background:#16324f;color:#fff;border-color:#16324f}
+.carga{display:flex;align-items:center;gap:10px;color:#555c63;font-size:14px;margin-top:18px}.carga:before{content:"";width:16px;height:16px;border:2px solid #ccc;border-top-color:#16324f;border-radius:50%;animation:gira .8s linear infinite}@keyframes gira{to{transform:rotate(360deg)}}
+.tot{position:absolute;right:24px;bottom:24px;z-index:12;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;width:380px}
+.tot .n{font:700 46px/1 var(--disp);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.tot .l{color:var(--ink2);font-size:13px;margin:4px 0 14px}
+.tot .fila{display:flex;justify-content:space-between;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}.tot .fila i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px}
+.cierre{position:absolute;left:24px;bottom:24px;z-index:12;font:600 30px/1.15 var(--disp);max-width:560px;text-shadow:0 2px 16px #000}
+#splash{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:radial-gradient(ellipse at 30% 20%,#12263bcc,#081018f2 60%)}
+#splash .c{max-width:880px;padding:24px;max-height:100vh;overflow:auto}#splash .pasos{color:var(--ink2);line-height:1.5;padding-left:20px;margin:12px 0}#splash .pasos b,#splash p b{color:var(--ink)}#splash .chico{font-size:13px;color:var(--ink3)}#splash .tag{font:600 12px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--agua);margin-bottom:10px}#splash .tres{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}#splash .tres div{background:#ffffff0d;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px;line-height:1.45;color:var(--ink2)}#splash .tres small{display:block;font:600 11px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);margin-bottom:6px}@media (max-width:760px){#splash .tres{grid-template-columns:1fr}}#splash h2{font:700 34px/1.1 var(--disp);margin:0 0 12px;letter-spacing:-.02em}#splash p{color:var(--ink2);line-height:1.5}
+#splash .b{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}#splash button,#splash label{font:600 14px var(--disp);border-radius:10px;padding:12px 18px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
+#splash button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.prog{height:6px;background:#ffffff1a;border-radius:9px;overflow:hidden;margin-top:18px}.prog i{display:block;height:100%;width:0;background:var(--agua);transition:width .2s}
+#progT{font-size:13px;color:var(--ink2);margin-top:8px;min-height:18px}
+#ajustes{position:absolute;top:60px;right:20px;z-index:45;background:#0f1a26;border:1px solid var(--line);border-radius:12px;padding:16px;width:340px;display:none;font-size:13px;max-height:calc(100vh - 80px);overflow:auto}
+#ajustes.on{display:block}#ajustes label{display:block;margin:10px 0 4px;color:var(--ink2)}#ajustes input{width:100%;font:13px Inter;background:#081018;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 9px}
+#ajustes .dos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#aviso{position:absolute;top:64px;left:50%;transform:translateX(-50%);z-index:50;background:#16191cee;border:1px solid var(--line);padding:9px 14px;border-radius:10px;font-size:13px;display:none;max-width:90vw;text-align:center}
+#prueba{position:absolute;bottom:0;left:0;right:0;z-index:60;background:#c8372d;color:#fff;text-align:center;font:600 12px var(--disp);letter-spacing:.08em;padding:4px;display:none}
+.leyenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink2);margin-top:6px}.leyenda i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.clave{margin-top:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.4;color:var(--ink2);max-width:420px;pointer-events:none;text-shadow:none}
+.clave>b{display:block;font:600 11px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:var(--ink);margin-bottom:8px}
+.clave div{display:flex;gap:9px;align-items:flex-start;margin:5px 0}.clave div b{color:var(--ink)}.clave p{margin:8px 0 0!important;font-size:12px!important;color:var(--ink3)!important}
+.clave .sw{flex:none;width:14px;height:14px;border-radius:3px;margin-top:2px;display:inline-block;box-sizing:border-box}
+.clave.flot{position:absolute;left:24px;top:250px;z-index:11}
+.titulo.solo1 .clave{pointer-events:none}
+@media (max-width:760px){.clave{max-width:none;font-size:12px}.clave.flot{right:8px;left:8px;top:auto;bottom:8px}.lado2{display:none}}
+.herr{pointer-events:auto!important;max-height:calc(100vh - 290px);overflow:auto}
+.herr .btns{display:flex;gap:8px;flex-wrap:wrap}.herr .btns button,.herr .btns label{font:600 13px var(--disp);border:1px solid var(--line);background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 12px;cursor:pointer}
+.herr .btns label{background:transparent;color:var(--ink)}
+#lotesArch{margin-top:8px;display:flex;flex-direction:column;gap:4px}#lotesArch small{color:var(--ink3)}#lotesArch button{text-align:left;font:13px Inter;background:#ffffff0a;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;cursor:pointer}#lotesArch button.on{border-color:#ffd166}
+.prog.cl{background:#e2e0d9}.prog.cl i{background:#16324f}
+#cert .sec{font:600 11px var(--disp);letter-spacing:.1em;text-transform:uppercase;color:#16324f;margin:18px 0 8px;padding-top:12px;border-top:1px solid #e2e0d9}
+.barra-amb{display:flex;height:14px;border-radius:4px;overflow:hidden;background:#e4dfd3}
+table.amb{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}table.amb td{padding:5px 0;border-bottom:1px solid #ecebe5;vertical-align:top}table.amb td:nth-child(n+2){text-align:right;white-space:nowrap;padding-left:8px;font-variant-numeric:tabular-nums}
+table.amb i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:7px}table.amb small{display:block;color:#7a8088;font-size:11px;margin-left:17px}
+.reco{background:#eef3fb;border-left:3px solid #2868d6;border-radius:6px;padding:10px 12px;font-size:13px;line-height:1.45;margin-top:10px}
+svg.ser{width:100%;height:auto;display:block}svg.ser text{font:9px Inter;fill:#7a8088}
+.ce-ev{word-break:break-word}.ce-btn{flex-wrap:wrap}
+@media (max-height:1000px){.lado2{display:none}}body.conlotes .lado2{display:none}
+.chipsN{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}.chipN{font:12px Inter;border:1px solid #d6d3ca;background:#fff;border-radius:99px;padding:4px 9px;cursor:pointer;color:#16191c}
+.chipN.alto{border-color:#2868d6;color:#16324f;background:#eef3fb}.chipN.on{background:#5a44c9;border-color:#5a44c9;color:#fff}
+#cert .volver{border:0;background:none;color:#2868d6;font:500 13px Inter;padding:0;margin:0 0 8px;cursor:pointer}
+#lotesArch button.todos{background:#ffd166;color:#081018;border-color:#ffd166;font-weight:600}
+table.cart th{text-align:left;font:600 11px Inter;color:#7a8088;padding:4px 0;border-bottom:1px solid #e2e0d9}table.cart th:nth-child(n+2){text-align:right}
+table.cart tr.clic{cursor:pointer}table.cart tr.clic:hover td{background:#f0eee7}table.cart small{margin-left:0;color:#c8372d}
+.reco2{border-left:3px solid;border-radius:6px;background:#fff;padding:9px 11px;margin:8px 0;font-size:13px}.reco2 b{display:block;font:600 14px var(--disp)}.reco2 small{color:#555c63;font-size:12px}.reco2 p{margin:5px 0 0;line-height:1.45;color:#2b3036}
+.modos{display:flex;gap:6px;flex-wrap:wrap}.modos button{font:500 12px Inter;border:1px solid #d6d3ca;background:#fff;border-radius:99px;padding:5px 11px;cursor:pointer}.modos button.on{background:#16324f;color:#fff;border-color:#16324f}
+details.opo{border-left:3px solid;background:#fff;border-radius:6px;padding:8px 11px;margin:6px 0;font-size:13px}details.opo summary{cursor:pointer;display:flex;justify-content:space-between;gap:8px;list-style:none}details.opo summary span{color:#555c63;white-space:nowrap}
+details.opo p{margin:6px 0;color:#2b3036;line-height:1.45}details.opo ul{margin:0;padding-left:16px;color:#2868d6}details.opo li{cursor:pointer;padding:2px 0}
+.alerta{display:flex;justify-content:space-between;gap:10px;align-items:center;border-radius:8px;padding:9px 11px;margin:6px 0;background:#fff;border-left:4px solid #e8a33b}.alerta.alta{border-left-color:#c8372d;background:#fdf1f0}
+.alerta b{display:block;font:600 14px var(--disp)}.alerta small{color:#555c63;font-size:12px}.al-b{display:flex;gap:6px;flex:none}.al-b button{font:500 12px Inter;border:1px solid #d6d3ca;background:#fff;border-radius:6px;padding:6px 9px;cursor:pointer}
+a.wa{display:inline-block;font:600 12px Inter;background:#1f8f4e;color:#fff!important;text-decoration:none;border-radius:6px;padding:7px 10px;white-space:nowrap}button.wa{border:0;cursor:pointer}a.wa.sec2{background:#fff;color:#1f8f4e!important;border:1px solid #1f8f4e}a.wa.ancho,button.wa.ancho{display:block;width:100%;text-align:center;margin-top:8px;font-size:13px;padding:9px}
+/* celular */
+body.campo header nav,body.campo .titulo,body.campo .barra,body.campo .lado,body.campo #swipe,body.campo .lado2,body.campo .tot,body.campo .cierre{display:none!important}
+.movil{display:none}body.campo .movil{display:block;position:absolute;left:0;right:0;top:56px;z-index:12;padding:10px 16px;background:linear-gradient(#081018ee,#08101800)}
+.movil h1{font:700 26px/1.1 var(--disp);margin:0}.movil p{color:var(--ink2);font-size:14px;margin:6px 0 10px}.movil button{font:600 14px var(--disp);border:0;border-radius:10px;padding:10px 14px;background:var(--ink);color:var(--bg)}
+@media (max-width:760px){#cert{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:78vh}.titulo h1{font-size:26px}.barra{grid-template-columns:auto 1fr}.barra .cont{grid-column:1/-1;text-align:left}.cont small{margin-left:0}}
+@media print{body *{visibility:hidden}#cert,#cert *{visibility:visible}#cert{position:absolute;inset:0;width:auto;box-shadow:none;overflow:visible}#cert .x,.ce-btn{display:none}}
+</style>
+</head>
+<body class="a1">
+<div id="mapL"></div><div id="mapR"></div>
+<div id="swipe" class="solo1"><i>⇔</i></div>
+
+<header>
+  <div class="logo">NAPA<small>Ambientes hídricos de cada lote, con el radar de la NASA</small></div>
+  <nav><button data-a="1" class="on">1 · Lo que nadie vio</button><button data-a="2">2 · Tu lote</button><button data-a="3">3 · Un evento</button></nav>
+  <div class="sp"></div><button class="ico" id="bAj" aria-label="Ajustes">Ajustes</button>
+</header>
+
+<div class="titulo solo1"><h1>1. Abajo de las nubes había una inundación.</h1><p>Norte de Santa Fe, otoño de 2026. El mismo lugar y el mismo día, visto de dos maneras.</p>
+<div class="clave"><b>Cómo leer el mapa</b>
+<div><i class="sw" style="background:#cfd6dc"></i><span><b>Mitad izquierda:</b> foto satelital común. Lo blanco son nubes.</span></div>
+<div><i class="sw" style="background:var(--agua)"></i><span><b>Mitad derecha, azul:</b> agua que detectó el radar.</span></div>
+<div><i class="sw" style="background:var(--veg)"></i><span><b>Violeta:</b> agua debajo de cultivos o pastos.</span></div>
+<div><i class="sw" style="background:var(--agua);opacity:.45"></i><span><b>Azul tenue:</b> agua vista unos días antes.</span></div>
+<p>Arrastrá la línea blanca ⇔ para comparar. ▶ muestra la inundación pasada por pasada.</p></div></div>
+<div class="lado solo1" id="ladoL">Foto satelital común<small id="ladoLt">Las nubes tapan todo</small></div>
+<div class="lado solo1" id="ladoR">Radar<small>Ve el agua a través de las nubes</small></div>
+<div class="barra solo1">
+  <button id="play" aria-label="Reproducir">▶</button>
+  <div><div class="fechaBig" id="fBig">—<small>día en que pasó el satélite</small></div><svg id="spark" viewBox="0 0 600 64" preserveAspectRatio="none" aria-label="Hectáreas con agua por fecha"></svg>
+    <div class="leyenda">Línea: hectáreas bajo agua en cada pasada del satélite. Tocala para saltar a esa fecha.</div></div>
+  <div class="cont"><b id="cnt">0</b> <span>hectáreas bajo agua</span><small id="cntS">en toda la zona, ese día</small></div>
+</div>
+
+<div class="titulo solo2"><h1>2. Cada lote, con su historia de agua.</h1><p>Napa revisa todas las pasadas del radar desde septiembre de 2024 y marca, cada 30 metros, qué partes del lote se anegan y con qué frecuencia.</p></div>
+<div class="clave solo2 flot herr"><b>Elegí el lote</b>
+<div class="btns"><button id="bDib">Dibujar lote</button><label>Subir KML o GeoJSON<input type="file" id="bArch" accept=".kml,.geojson,.json,.kmz" hidden></label></div>
+<p style="margin-top:6px!important">O tocá el mapa para medir 1 km² alrededor del punto. Medir dos años de radar tarda entre 30 segundos y 2 minutos.</p>
+<div id="lotesArch"></div>
+<b style="margin-top:12px">Cómo leer el mapa</b>
+<div><i class="sw" style="background:#143478"></i><span><b>Azul oscuro:</b> con agua la mayor parte del tiempo.</span></div>
+<div><i class="sw" style="background:#2868d6"></i><span><b>Azul:</b> se anega con frecuencia (20 a 50% de las pasadas).</span></div>
+<div><i class="sw" style="background:#80b2f8"></i><span><b>Celeste:</b> se anega solo en eventos fuertes.</span></div>
+<div><i class="sw" style="background:transparent;border:2px solid #fff"></i><span><b>Sin color:</b> no se detectó anegamiento.</span></div></div>
+<div class="lado2 solo2"><div id="qr"></div><div><b>Probalo en tu celular</b><p id="qrT">Escaneá el código, tocá un punto del norte santafesino y recibí el informe de ese campo.</p></div></div>
+
+<div class="titulo solo3"><h1>3. Un evento, toda la zona.</h1><p id="t3s">La inundación de otoño de 2026, lote por lote.</p></div>
+<div class="clave solo3 flot"><b>Cómo leer el mapa</b>
+<div><i class="sw" style="background:var(--red)"></i><span><b>Rojo:</b> más de <span class="uD">10</span> días bajo agua, confirmado con 95% de confianza.</span></div>
+<div><i class="sw" style="background:var(--amb)"></i><span><b>Naranja:</b> dudoso. Hay que mandar a alguien a ver.</span></div>
+<div><i class="sw" style="background:var(--grn)"></i><span><b>Verde:</b> no se anegó tanto tiempo.</span></div>
+<p>Tocá un cuadrito para ver su informe completo. Con el catastro, los cuadritos se reemplazan por los lotes reales.</p></div>
+<div class="tot solo3"><div class="n" id="t3n">—</div><div class="l" id="t3l">hectáreas que estuvieron más de 10 días bajo agua, confirmadas por radar</div>
+  <div class="fila"><span><i style="background:var(--red)"></i>Más de <span class="uD">10</span> días bajo agua</span><b id="t3r">—</b></div>
+  <div class="fila"><span><i style="background:var(--amb)"></i>Dudoso: hay que ir a ver</span><b id="t3a">—</b></div>
+  <div class="fila"><span><i style="background:var(--grn)"></i>No se anegó tanto</span><b id="t3g">—</b></div></div>
+<div class="cierre solo3">Cada lote, medido.<br>Con nubes o sin ellas.</div>
+
+<div class="movil"><h1>Tocá tu campo</h1><p>Informe hídrico con el radar de la NASA, desde septiembre de 2024.</p><button id="miUbic">Usar mi ubicación</button></div>
+
+<div id="cert"></div>
+<div id="aviso"></div>
+<div id="prueba">DATOS DE PRUEBA SIMULADOS · NO SON DATOS REALES</div>
+
+<div id="ajustes">
+  <b>Ajustes</b>
+  <label>Servidor titiler-cmr (o el proxy del VPS)</label><input id="aSrv" type="text">
+  <div class="dos"><div><label>Desde</label><input id="aIni" type="date"></div><div><label>Hasta</label><input id="aFin" type="date"></div></div>
+  <div class="dos"><div><label>Agua en la parcela (%)</label><input id="aU" type="number" min="1" max="100"></div><div><label>Días mínimos</label><input id="aN" type="number" min="1"></div></div>
+  <label>Zona (oeste, sur, este, norte)</label><input id="aZ" type="text">
+  <b style="display:block;margin-top:14px">Alertas por WhatsApp (Green API)</b>
+  <div class="dos"><div><label>idInstance</label><input id="aGi" type="text"></div><div><label>apiTokenInstance</label><input id="aGt" type="password"></div></div>
+  <label>Host de la instancia</label><input id="aGu" type="text" placeholder="https://api.green-api.com">
+  <label>WhatsApp del centro primario</label><input id="aTc" type="text" placeholder="5493411234567">
+  <p style="color:var(--ink3);font-size:11px;margin:6px 0 0">Se guardan solo en este navegador. Usalo en tu compu, no en una compartida.</p>
+  <details style="margin-top:8px"><summary style="color:var(--ink3);cursor:pointer">Con un proxy propio en lugar de Green API directo</summary>
+  <label>Proxy</label><input id="aAl" type="text" placeholder="https://tu-servidor:8787"><label>Clave de alertas</label><input id="aCl" type="password"></details>
+  <div style="display:flex;gap:8px;margin-top:12px"><button class="ico" id="aOk">Aplicar</button><button class="ico" id="aGuardar">Guardar mediciones</button></div>
+</div>
+
+<div id="splash"><div class="c">
+  <div class="tag">NASA Space Apps 2026 · Dancing with the SARs</div>
+  <h2>Napa muestra qué partes de cada lote se anegan, y con qué frecuencia, con el radar de la NASA.</h2>
+  <div class="tres">
+    <div><small>El problema</small>Los bajos de un lote se conocen por experiencia o con años de mapas de rinde. Sembrar y fertilizar igual en todo el lote es perder plata en las zonas que se inundan, y las imágenes comunes fallan justo cuando llueve, porque hay nubes.</div>
+    <div><small>El dato</small>Dos radares que atraviesan nubes. Sentinel-1, procesado por la NASA (OPERA DSWx-S1), da mapas de agua de 30 m cada 6 a 12 días desde 2024. NISAR, el radar de banda L de la NASA, ve además el agua escondida debajo del cultivo.</div>
+    <div><small>Lo que hace Napa</small>Dibujás o subís el lote y en un par de minutos tenés su mapa de ambientes hídricos, la serie histórica con margen de error y los días bajo agua de cada evento, exportable a CSV y GeoJSON.</div>
+  </div>
+  <p class="chico">La presentación arranca con un caso real, la inundación del norte de Santa Fe, entre el <b id="spIni"></b> y el <b id="spFin"></b>, sobre <b id="spHa"></b>. Medir tarda uno o dos minutos.</p>
+  <div class="b"><button class="pri" id="bMedir">Medir la inundación</button><label>Cargar mediciones guardadas<input type="file" id="bCargar" accept=".json" hidden></label></div>
+  <div class="prog"><i id="progB"></i></div><div id="progT"></div>
+</div></div>
+
+<script type="text/napa">
+/* =========================================================================
+   Napa · demo de presentación. Todo lo que se mide sale de NASA OPERA DSWx-S1
+   (mapa de agua de 30 m derivado de Sentinel-1) leído con titiler-cmr.
+   Clases WTR: 0 seco, 1 agua abierta, 2 (reservado), 3 vegetación inundada,
+   250+ máscaras (HAND, sombra, océano, sin dato) → no observado.
+   ========================================================================= */
+const PRUEBA = /[?&]prueba\b/.test(location.search);
+const CAMPO = location.hash === "#campo";
+const $ = (id)=>document.getElementById(id);
+const LS = (k,v)=>{ try{ if(v===undefined) return localStorage.getItem("napa."+k); localStorage.setItem("napa."+k,v); }catch(e){ return null; } };
+const CFG = {
+  srv: LS("srv") || "https://titiler-cmr.opengeos.org",
+  ini: LS("ini") || "2026-03-20", fin: LS("fin") || "2026-05-31",
+  U: +(LS("U") || 30), N: +(LS("N") || 10),
+  alSrv: LS("alSrv") || "", clave: LS("clave") || "", telCentro: LS("telCentro") || "",
+  gId: LS("gId") || "", gTok: LS("gTok") || "", gUrl: LS("gUrl") || "https://api.green-api.com",
+  zona: (LS("zona") || "-60.95,-29.75,-59.95,-28.85").split(",").map(Number)
+};
+const SN = "OPERA_L3_DSWX-S1_V1", ASSET = "B01_WTR", REGEX = "B[0-9]{2}_[A-Z]+";
+const Z0 = 10, ZC = 12, T = 256, B = 8, DEFF = 3, LADO_KM = 1.0;
+const MASK = {"250":[0,0,0,0],"251":[0,0,0,0],"252":[0,0,0,0],"253":[0,0,0,0],"254":[0,0,0,0],"255":[0,0,0,0]};
+const CM_ANAL = Object.assign({"0":[255,255,255,255],"1":[0,0,255,255],"2":[0,0,255,255],"3":[255,0,255,255]},MASK);
+const CM_VIS  = Object.assign({"0":[0,0,0,0],"1":[61,139,255,230],"2":[61,139,255,230],"3":[160,124,255,230]},MASK);
+const fmt = (v)=>Math.round(v).toLocaleString("es-AR");
+const fmtF = (f)=>new Date(f+"T12:00:00Z").toLocaleDateString("es-AR",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+const fmtC = (f)=>new Date(f+"T12:00:00Z").toLocaleDateString("es-AR",{day:"numeric",month:"short",timeZone:"UTC"});
+const aviso = (t,ms)=>{const a=$("aviso");a.textContent=t;a.style.display=t?"block":"none";if(ms)setTimeout(()=>{if(a.textContent===t)a.style.display="none";},ms);};
+const DIA = (f)=>Date.parse(f)/864e5;
+
+/* ---------- geometría Web Mercator ---------- */
+const lon2t=(lon,z)=>(lon+180)/360*2**z;
+const lat2t=(lat,z)=>{const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z;};
+const t2lon=(x,z)=>x/2**z*360-180;
+const t2lat=(y,z)=>{const n=Math.PI-2*Math.PI*y/2**z;return 180/Math.PI*Math.atan(Math.sinh(n));};
+const haPx=(lat,z)=>{const m=40075016.686*Math.cos(lat*Math.PI/180)/(T*2**z);return m*m/1e4;};
+
+/* ---------- NASA CMR y titiler-cmr ---------- */
+let CONCEPTO=null;
+async function concepto(){ if(CONCEPTO) return CONCEPTO;
+  const j=await (await fetch(`https://cmr.earthdata.nasa.gov/search/collections.umm_json?short_name=${SN}&page_size=1`)).json();
+  CONCEPTO=j.items&&j.items[0]&&j.items[0].meta["concept-id"]; if(!CONCEPTO) throw new Error("no se encontró DSWx-S1 en el catálogo de la NASA"); return CONCEPTO; }
+async function granulos(bb,ini,fin){
+  const out=[]; for(let p=1;p<=10;p++){
+    const u=`https://cmr.earthdata.nasa.gov/search/granules.umm_json?short_name=${SN}&bounding_box=${bb.map(v=>v.toFixed(5)).join(",")}&temporal=${ini}T00:00:00Z,${fin}T23:59:59Z&page_size=200&page_num=${p}&sort_key=start_date`;
+    const it=(await (await fetch(u)).json()).items||[];
+    it.forEach(g=>{const m=g.umm||{},r=((((m.SpatialExtent||{}).HorizontalSpatialDomain||{}).Geometry||{}).BoundingRectangles||[])[0];
+      out.push({ur:m.GranuleUR,fecha:((m.TemporalExtent||{}).RangeDateTime||{}).BeginningDateTime.slice(0,10),bb:r?[r.WestBoundingCoordinate,r.SouthBoundingCoordinate,r.EastBoundingCoordinate,r.NorthBoundingCoordinate]:null});});
+    if(it.length<200) break; }
+  return out; }
+const TPL={};
+async function plantilla(fecha,tipo){ const k=fecha+tipo; if(TPL[k]) return TPL[k];
+  const q=new URLSearchParams(); q.set("collection_concept_id",await concepto()); q.append("assets",ASSET); q.set("assets_regex",REGEX);
+  q.set("temporal",`${fecha}T00:00:00Z/${fecha}T23:59:59Z`); q.set("colormap",JSON.stringify(tipo==="vis"?CM_VIS:CM_ANAL));
+  q.set("tilesize",String(T)); q.set("tile_format","png"); q.set("minzoom","8"); q.set("maxzoom","14");
+  const r=await fetch(`${CFG.srv.replace(/\/+$/,"")}/rasterio/WebMercatorQuad/tilejson.json?${q}`); if(!r.ok) throw new Error("tilejson "+r.status);
+  const tj=await r.json(); return TPL[k]={tpl:tj.tiles[0],minzoom:tj.minzoom||0}; }
+const urlTile=(tpl,z,x,y)=>tpl.replace("{z}",z).replace("{x}",x).replace("{y}",y);
+
+/* Lee un tile categórico y devuelve clases por píxel: 0 sin dato, 1 seco, 2 agua, 3 agua bajo vegetación */
+const LIENZO=[];
+async function leerTile(url){
+  const r=await fetch(url); if(r.status===204||r.status===404) return null; if(!r.ok) throw new Error("tile "+r.status);
+  const bmp=await createImageBitmap(await r.blob());
+  const c=LIENZO.pop()||document.createElement("canvas"); c.width=T;c.height=T; const x=c.getContext("2d",{willReadFrequently:true});
+  x.imageSmoothingEnabled=false; x.clearRect(0,0,T,T); x.drawImage(bmp,0,0,T,T); const d=x.getImageData(0,0,T,T).data; LIENZO.push(c);
+  const out=new Uint8Array(T*T); let alguno=false;
+  for(let i=0,j=0;j<out.length;i+=4,j++){ if(d[i+3]<128) continue; const R=d[i],G=d[i+1],Bl=d[i+2];
+    out[j]= (R>200&&G>200) ? 1 : (R>200&&Bl>200) ? 3 : (Bl>200) ? 2 : 0; if(out[j]) alguno=true; }
+  return alguno?out:null; }
+async function enParalelo(tareas,n,fn){ let i=0; const w=async()=>{ while(i<tareas.length){ const t=tareas[i++]; await fn(t); } }; await Promise.all(Array.from({length:n},w)); }
+
+/* ---------- medición de la zona completa ---------- */
+let D=null;   // { fechas, z, tx0, ty0, nx, ny, W, H, cls:[Uint8Array], gran:{fecha:[{ur,bb}]} }
+let A=null;   // análisis: serie de hectáreas y estado por parcela
+async function medirZona(){
+  const prog=(f,t)=>{$("progB").style.width=Math.round(f*100)+"%";$("progT").textContent=t;};
+  $("bMedir").disabled=true;
+  try{
+    prog(0,"Buscando las pasadas de Sentinel-1 en el catálogo de la NASA…");
+    const gs=await granulos(CFG.zona,CFG.ini,CFG.fin); if(!gs.length) throw new Error("no hay pasadas DSWx-S1 sobre la zona en ese período");
+    const gran={}; gs.forEach(g=>(gran[g.fecha]=gran[g.fecha]||[]).push(g)); const fechas=Object.keys(gran).sort();
+    const p0=await plantilla(fechas[0],"anal"); const z=Math.max(Z0,p0.minzoom);
+    const tx0=Math.floor(lon2t(CFG.zona[0],z)),tx1=Math.floor(lon2t(CFG.zona[2],z)),ty0=Math.floor(lat2t(CFG.zona[3],z)),ty1=Math.floor(lat2t(CFG.zona[1],z));
+    const nx=tx1-tx0+1,ny=ty1-ty0+1,W=nx*T,H=ny*T; const cls=fechas.map(()=>new Uint8Array(W*H));
+    const tareas=[]; fechas.forEach((f,k)=>{for(let y=ty0;y<=ty1;y++)for(let x=tx0;x<=tx1;x++)tareas.push({f,k,x,y});});
+    let hechas=0,errores=0,red=0;
+    await enParalelo(tareas,6,async(t)=>{
+      try{ const p=await plantilla(t.f,"anal"); const a=await leerTile(urlTile(p.tpl,z,t.x,t.y));
+        if(a){ const ox=(t.x-tx0)*T, oy=(t.y-ty0)*T, dst=cls[t.k]; for(let r=0;r<T;r++) dst.set(a.subarray(r*T,r*T+T),(oy+r)*W+ox); } }
+      catch(e){ errores++; if(e instanceof TypeError) red++; }
+      hechas++; prog(hechas/tareas.length,`Midiendo ${fechas.length} pasadas de radar: ${hechas} de ${tareas.length} mosaicos${errores?` · ${errores} con error`:""}`);
+    });
+    if(red && red>=hechas*0.9) throw new Error("el navegador no pudo leer el servidor (CORS o sin conexión). Probá con el proxy del VPS en Ajustes");
+    D={fechas,z,tx0,ty0,nx,ny,W,H,cls,gran}; listo();
+  }catch(e){ console.error(e); prog(0,"No se pudo medir: "+e.message); }
+  finally{ $("bMedir").disabled=false; }
+}
+function analizar(){
+  const {fechas,z,ty0,W,H,cls}=D, CW=Math.ceil(W/B), CH=Math.ceil(H/B);
+  const haFila=new Float64Array(H); for(let r=0;r<H;r++) haFila[r]=haPx(t2lat(ty0+(r+.5)/T,z),z);
+  const c0=Math.max(0,Math.floor((lon2t(CFG.zona[0],z)-D.tx0)*T)), c1=Math.min(W,Math.ceil((lon2t(CFG.zona[2],z)-D.tx0)*T)),
+        r0=Math.max(0,Math.floor((lat2t(CFG.zona[3],z)-ty0)*T)), r1=Math.min(H,Math.ceil((lat2t(CFG.zona[1],z)-ty0)*T));
+  const comp=new Uint8Array(W*H), serie=[], cW=[], cV=[], cG=[];
+  fechas.forEach((f,k)=>{ const a=cls[k], w=new Uint16Array(CW*CH), v=new Uint16Array(CW*CH), g=new Uint16Array(CW*CH); let agua=0,veg=0,obs=0,obsHoy=0;
+    for(let r=r0;r<r1;r++){ const h=haFila[r], cr=(r/B|0)*CW, o=r*W;
+      for(let c=c0;c<c1;c++){ const x=a[o+c]; if(x){ comp[o+c]=x; obsHoy+=h; const ci=cr+(c/B|0); v[ci]++; if(x>1) w[ci]++; if(x===3) g[ci]++; }
+        const y=comp[o+c]; if(y){ obs+=h; if(y===2) agua+=h; else if(y===3) veg+=h; } } }
+    serie.push({fecha:f,agua,veg,obs,obsHoy}); cW.push(w); cV.push(v); cG.push(g); });
+  let zonaHa=0; for(let r=r0;r<r1;r++) zonaHa+=haFila[r]*(c1-c0);
+  const par=new Array(CW*CH); let tot={r:0,a:0,g:0,haR:0};
+  for(let ci=0;ci<CW*CH;ci++){ const r=Math.min(H-1,((ci/CW|0)+.5)*B|0), ha=haFila[r]*B*B, obs=[];
+    fechas.forEach((f,k)=>{ const n=cV[k][ci]; if(n>=16){ obs.push(punto(f,n,cW[k][ci],cG[k][ci])); } });
+    const e=estado(obs); par[ci]={e,obs,ha}; if(e!=="x"){ tot[e]++; if(e==="r") tot.haR+=ha; } }
+  A={serie,zonaHa,par,CW,CH,tot,haParcela:haFila[H>>1]*B*B,rng:[c0,c1,r0,r1]};
+}
+function punto(fecha,n,agua,veg,ur){ const p=agua/n, se=Math.sqrt(p*(1-p)/Math.max(1,n/DEFF));
+  return {fecha,pct:Math.round(p*100),lo:Math.round(Math.max(0,p-1.96*se)*100),hi:Math.round(Math.min(1,p+1.96*se)*100),veg:Math.round(veg/n*100),n,ur}; }
+function duracion(o){ let min=0,max=0; for(let k=0;k<o.length-1;k++){ const dt=DIA(o[k+1].fecha)-DIA(o[k].fecha);
+  if(o[k].lo>=CFG.U&&o[k+1].lo>=CFG.U) min+=dt; if(o[k].hi>=CFG.U||o[k+1].hi>=CFG.U) max+=dt; } return {min,max}; }
+function estado(o){ if(!o||o.length<2) return "x"; const d=duracion(o); return d.min>=CFG.N?"r":d.max>=CFG.N?"a":"g"; }
+
+/* ---------- mapas ---------- */
+const EOX="https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg";
+const MODIS=(f)=>`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/${f}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`;
+const VIIRS=(f)=>`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_SNPP_CorrectedReflectance_TrueColor/default/${f}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`;
+const centro=[(CFG.zona[0]+CFG.zona[2])/2,(CFG.zona[1]+CFG.zona[3])/2];
+const VACIO="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+const estilo=(extra)=>({version:8,sources:Object.assign({base:{type:"raster",tiles:[EOX],tileSize:256,maxzoom:14,attribution:'Sentinel-2 cloudless 2024 by <a href="https://s2maps.eu">EOX</a>'}},extra.s),layers:[{id:"base",type:"raster",source:"base",paint:{"raster-brightness-max":.72,"raster-saturation":-.35}}].concat(extra.l)});
+const zonaCoords=()=>[[CFG.zona[0],CFG.zona[3]],[CFG.zona[2],CFG.zona[3]],[CFG.zona[2],CFG.zona[1]],[CFG.zona[0],CFG.zona[1]]];
+const mapL=new maplibregl.Map({container:"mapL",center:centro,zoom:8.6,pitch:0,attributionControl:{compact:true},
+  style:estilo({s:{opt:{type:"raster",tiles:[MODIS(CFG.ini)],tileSize:256,maxzoom:9,attribution:"NASA GIBS · MODIS Terra"}},l:[{id:"opt",type:"raster",source:"opt"}]})});
+const mapR=new maplibregl.Map({container:"mapR",center:centro,zoom:8.6,pitch:0,attributionControl:{compact:true},
+  style:estilo({s:{agua:{type:"image",url:VACIO,coordinates:zonaCoords()},hd:{type:"raster",tiles:["data:,"],tileSize:T,minzoom:8,maxzoom:14,attribution:"NASA OPERA DSWx-S1 vía titiler-cmr"},
+    parc:{type:"image",url:VACIO,coordinates:zonaCoords()},caja:{type:"geojson",data:{type:"FeatureCollection",features:[]}},
+    frec:{type:"image",url:VACIO,coordinates:zonaCoords()},nisar:{type:"raster",tiles:["data:,"],tileSize:256,minzoom:6,maxzoom:13,attribution:"NASA GIBS · NISAR GCOV (provisional)"},dib:{type:"geojson",data:{type:"FeatureCollection",features:[]}},lotes:{type:"geojson",data:{type:"FeatureCollection",features:[]}},
+    zona:{type:"geojson",data:{type:"Feature",geometry:{type:"Polygon",coordinates:[[...zonaCoords(),zonaCoords()[0]]]}}}},
+  l:[{id:"zona",type:"line",source:"zona",paint:{"line-color":"#ffffff","line-opacity":.35,"line-width":1,"line-dasharray":[3,3]}},
+     {id:"agua",type:"raster",source:"agua",paint:{"raster-fade-duration":0,"raster-resampling":"nearest"}},
+     {id:"hd",type:"raster",source:"hd",minzoom:11,layout:{visibility:"none"},paint:{"raster-fade-duration":150}},
+     {id:"parc",type:"raster",source:"parc",layout:{visibility:"none"},paint:{"raster-fade-duration":0,"raster-resampling":"nearest","raster-opacity":.82}},
+     {id:"nisar",type:"raster",source:"nisar",layout:{visibility:"none"},paint:{"raster-fade-duration":150}},
+     {id:"lotesF",type:"fill",source:"lotes",paint:{"fill-color":["get","c"],"fill-opacity":.6}},
+     {id:"frec",type:"raster",source:"frec",layout:{visibility:"none"},paint:{"raster-fade-duration":0,"raster-resampling":"nearest","raster-opacity":.92}},
+     {id:"lotes",type:"line",source:"lotes",paint:{"line-color":"#ffd166","line-width":1.5,"line-opacity":.8}},
+     {id:"caja",type:"line",source:"caja",paint:{"line-color":"#ffffff","line-width":2.5}},
+     {id:"dibL",type:"line",source:"dib",paint:{"line-color":"#ffd166","line-width":2,"line-dasharray":[2,1]}},
+     {id:"dibP",type:"circle",source:"dib",filter:["==","$type","Point"],paint:{"circle-radius":4,"circle-color":"#ffd166","circle-stroke-color":"#081018","circle-stroke-width":1.5}},
+     {id:"cajaF",type:"fill",source:"caja",paint:{"fill-color":"#ffffff","fill-opacity":.04}}]})});
+mapR.addControl(new maplibregl.NavigationControl({visualizePitch:true}),"top-right");
+let sincro=false; const copia=(a,b)=>()=>{ if(sincro) return; sincro=true; b.jumpTo({center:a.getCenter(),zoom:a.getZoom(),bearing:a.getBearing(),pitch:a.getPitch()}); sincro=false; };
+mapR.on("move",copia(mapR,mapL)); mapL.on("move",copia(mapL,mapR));
+
+/* swipe */
+let corte=.5; function ponerCorte(f){ corte=Math.max(.04,Math.min(.96,f)); $("swipe").style.left=(corte*100)+"%"; $("mapR").style.clipPath=document.body.classList.contains("a1")?`inset(0 0 0 ${corte*100}%)`:"none"; }
+$("swipe").querySelector("i").addEventListener("pointerdown",(e)=>{ e.preventDefault(); const mv=(ev)=>ponerCorte(ev.clientX/innerWidth); const up=()=>{removeEventListener("pointermove",mv);removeEventListener("pointerup",up);}; addEventListener("pointermove",mv); addEventListener("pointerup",up); });
+
+/* ---------- acto 1: animación del agua ---------- */
+let K=0, timer=null, urlAgua=null, cntVal=0;
+const lienzoAgua=document.createElement("canvas");
+function coordsMosaico(){ const {z,tx0,ty0,nx,ny}=D; const w=t2lon(tx0,z),e=t2lon(tx0+nx,z),n=t2lat(ty0,z),s=t2lat(ty0+ny,z); return [[w,n],[e,n],[e,s],[w,s]]; }
+function cuadro(k){
+  K=k; const {W,H,cls,fechas}=D; lienzoAgua.width=W; lienzoAgua.height=H; const ctx=lienzoAgua.getContext("2d"); const im=ctx.createImageData(W,H), px=im.data;
+  const comp=new Uint8Array(W*H), edad=new Uint8Array(W*H);
+  const [c0,c1,r0,r1]=A.rng;
+  for(let j=0;j<=k;j++){ const a=cls[j]; for(let r=r0;r<r1;r++) for(let i=r*W+c0,e=r*W+c1;i<e;i++) if(a[i]){ comp[i]=a[i]; edad[i]=j; } }
+  for(let i=0,p=0;i<comp.length;i++,p+=4){ const c=comp[i]; if(c<2) continue; const fresco=edad[i]===k;
+    if(c===2){px[p]=61;px[p+1]=139;px[p+2]=255;} else {px[p]=160;px[p+1]=124;px[p+2]=255;} px[p+3]=fresco?235:120; }
+  ctx.putImageData(im,0,0);
+  lienzoAgua.toBlob((b)=>{ const u=URL.createObjectURL(b); mapR.getSource("agua").updateImage({url:u,coordinates:coordsMosaico()}); if(urlAgua) setTimeout(((o)=>()=>URL.revokeObjectURL(o))(urlAgua),2000); urlAgua=u; });
+  const s=A.serie[k]; $("fBig").innerHTML=`${fmtF(fechas[k])}<small>pasada ${k+1} de ${fechas.length} del satélite sobre la zona</small>`;
+  contar(s.agua+s.veg); $("cntS").textContent=`de ${fmt(A.zonaHa)} hectáreas medidas · ${fmt(s.veg)} de ellas con agua debajo de cultivos o pastos`;
+  mapL.getSource("opt").setTiles([MODIS(fechas[k])]); spark();
+  if(timer===null) capaHD();
+}
+function contar(v){ const a=cntVal, t0=performance.now(); cntVal=v; const paso=()=>{ const f=Math.max(0,Math.min(1,(performance.now()-t0)/600)), e=1-Math.pow(1-f,3); $("cnt").textContent=fmt(a+(v-a)*e); if(f<1) requestAnimationFrame(paso); }; requestAnimationFrame(paso); }
+function spark(){ const s=A.serie, mx=Math.max(...s.map(o=>o.agua+o.veg))||1, X=(k)=>8+k/(Math.max(1,s.length-1))*584, Y=(v)=>58-v/mx*50;
+  let p=`<path d="M${s.map((o,k)=>`${X(k)},${Y(o.agua+o.veg)}`).join("L")}L${X(s.length-1)},60L8,60Z" fill="#3d8bff33"/><polyline fill="none" stroke="#3d8bff" stroke-width="2" points="${s.map((o,k)=>`${X(k)},${Y(o.agua+o.veg)}`).join(" ")}" vector-effect="non-scaling-stroke"/>`;
+  s.forEach((o,k)=>p+=`<circle cx="${X(k)}" cy="${Y(o.agua+o.veg)}" r="${k===K?5:2.5}" fill="${k===K?"#fff":"#3d8bff"}" vector-effect="non-scaling-stroke"/>`);
+  $("spark").innerHTML=p; }
+$("spark").onclick=(e)=>{ if(!A) return; const r=e.currentTarget.getBoundingClientRect(), f=(e.clientX-r.left)/r.width; parar(); cuadro(Math.round(Math.max(0,Math.min(1,(f*600-8)/584))*(D.fechas.length-1))); };
+function parar(){ if(timer){clearInterval(timer);timer=null;} $("play").textContent="▶"; capaHD(); }
+$("play").onclick=()=>{ if(!A) return; if(timer){parar();return;} mapR.setLayoutProperty("hd","visibility","none"); $("play").textContent="❚❚"; if(K>=D.fechas.length-1) cuadro(0);
+  timer=setInterval(()=>{ if(K>=D.fechas.length-1){parar();return;} cuadro(K+1); },1300); };
+async function capaHD(){ if(!D||PRUEBA) return; try{ const p=await plantilla(D.fechas[K],"vis"); mapR.getSource("hd").setTiles([p.tpl]); mapR.setLayoutProperty("hd","visibility","visible"); }catch(e){ console.warn("capa 30 m",e); } }
+
+/* ---------- acto 3: todas las parcelas ---------- */
+const COLP={r:[255,90,79,235],a:[242,169,59,225],g:[63,191,127,150]};
+function pintarParcelas(){
+  const {CW,CH,par,tot}=A, c=document.createElement("canvas"); c.width=CW;c.height=CH; const x=c.getContext("2d"), im=x.createImageData(CW,CH);
+  par.forEach((p,i)=>{ const col=COLP[p.e]; if(col) im.data.set(col,i*4); }); x.putImageData(im,0,0);
+  const {z,tx0,ty0}=D, w=t2lon(tx0,z),e=t2lon(tx0+CW*B/T,z),n=t2lat(ty0,z),s=t2lat(ty0+CH*B/T,z);
+  c.toBlob((b)=>mapR.getSource("parc").updateImage({url:URL.createObjectURL(b),coordinates:[[w,n],[e,n],[e,s],[w,s]]}));
+  $("t3n").textContent=fmt(tot.haR); $("t3r").textContent=`${fmt(tot.r)} parcelas`; $("t3a").textContent=`${fmt(tot.a)} parcelas`; $("t3g").textContent=`${fmt(tot.g)} parcelas`;
+  $("t3l").textContent=`hectáreas que estuvieron más de ${CFG.N} días bajo agua, confirmadas por radar`; document.querySelectorAll(".uD").forEach(e=>e.textContent=CFG.N);
+  $("t3s").textContent=`La inundación de otoño de 2026, campo por campo. Cada cuadrito tiene unas ${fmt(A.haParcela)} hectáreas.`;
+}
+
+/* ---------- informe hídrico de un lote ----------
+   Historia completa de NASA OPERA DSWx-S1 sobre el lote (desde septiembre de 2024).
+   Por píxel de ~30 m: pasadas válidas y pasadas con agua → frecuencia de anegamiento.
+   Por pasada: % del lote con agua, con intervalo de confianza. */
+const HIST_INI = "2024-09-01";      // inicio de DSWx-S1
+const NISAR_SN = "NISAR_L2_GCOV_PROVISIONAL_V1", NISAR_GIBS = "NISAR_L2_Geocoded_Polarimetric_Covariance";
+const wmsGIBS = (layer,f)=>`https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=${layer}&STYLES=&SRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=256&HEIGHT=256&FORMAT=image/png&TRANSPARENT=true&TIME=${f}`;
+async function pasadasNisar(bb,ini,fin){ const out=new Set();
+  for(let p=1;p<=5;p++){ const j=await (await fetch(`https://cmr.earthdata.nasa.gov/search/granules.json?short_name=${NISAR_SN}&bounding_box=${bb.map(v=>v.toFixed(5)).join(",")}&temporal=${ini}T00:00:00Z,${fin}T23:59:59Z&page_size=500&page_num=${p}&sort_key=start_date`)).json();
+    const e=(j.feed&&j.feed.entry)||[]; e.forEach(g=>out.add(String(g.time_start).slice(0,10))); if(e.length<500) break; }
+  return [...out].sort(); }
+const MIN_OBS = 10;                 // pasadas válidas mínimas para clasificar un píxel
+const COBERTURA = 0.5;              // fracción del lote observada para contar la pasada como dato del lote
+const AMB = [
+  {k:"p", min:.50, nom:"Con agua la mayor parte del tiempo", det:"50% o más de las pasadas", col:[20,52,120,240], css:"#143478"},
+  {k:"f", min:.20, nom:"Se anega con frecuencia",          det:"20 a 50% de las pasadas", col:[40,104,214,230], css:"#2868d6"},
+  {k:"o", min:.05, nom:"Se anega en eventos fuertes",      det:"5 a 20% de las pasadas",  col:[128,178,248,215], css:"#80b2f8"},
+  {k:"s", min:0,   nom:"Sin anegamiento detectado",        det:"menos del 5%",            col:[0,0,0,0],         css:"#e4dfd3"}];
+const claseDe = (f)=>AMB.find(a=>f>=a.min);
+const hoyISO = ()=>new Date().toISOString().slice(0,10);
+const vacioFC = {type:"FeatureCollection",features:[]};
+const TC = new Map();
+const tileCls = (u)=>{ if(!TC.has(u)) TC.set(u, leerTile(u).catch((e)=>{ TC.delete(u); throw e; })); return TC.get(u); };
+function pip(x,y,ring){ let d=false; for(let i=0,j=ring.length-1;i<ring.length;j=i++){ const xi=ring[i][0],yi=ring[i][1],xj=ring[j][0],yj=ring[j][1];
+  if((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi)+xi) d=!d; } return d; }
+function areaHa(ring){ const lat0=ring.reduce((a,p)=>a+p[1],0)/ring.length, kx=111320*Math.cos(lat0*Math.PI/180), ky=110574; let s=0;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++) s+=ring[j][0]*kx*ring[i][1]*ky-ring[i][0]*kx*ring[j][1]*ky; return Math.abs(s)/2/1e4; }
+const cerrarAnillo = (r)=>{ const a=r[0], b=r[r.length-1]; return (a[0]===b[0]&&a[1]===b[1]) ? r : r.concat([a]); };
+function cuadrado(lng,lat){ const dlat=LADO_KM/2/111.32, dlon=LADO_KM/2/(111.32*Math.cos(lat*Math.PI/180));
+  return [[lng-dlon,lat-dlat],[lng+dlon,lat-dlat],[lng+dlon,lat+dlat],[lng-dlon,lat+dlat],[lng-dlon,lat-dlat]]; }
+function celdaParcela(lng,lat){ if(!D) return null; const {z,tx0,ty0}=D, c=Math.floor((lon2t(lng,z)-tx0)*T/B), r=Math.floor((lat2t(lat,z)-ty0)*T/B);
+  if(c<0||r<0) return null; const w=t2lon(tx0+c*B/T,z), e=t2lon(tx0+(c+1)*B/T,z), n=t2lat(ty0+r*B/T,z), s=t2lat(ty0+(r+1)*B/T,z);
+  return [[w,s],[e,s],[e,n],[w,n],[w,s]]; }
+
+let INF = null, ULT = null;
+function panel(html){ const ce=$("cert"); ce.classList.add("on"); ce.innerHTML=`<button class="x" onclick="cerrarCert()" aria-label="Cerrar">×</button>`+html; }
+// Mide un lote sin tocar la interfaz. vivo() devuelve false para abortar.
+async function medirLote(anillo,nombre,prog,vivo){
+  const ring=cerrarAnillo(anillo), xs=ring.map(p=>p[0]), ys=ring.map(p=>p[1]), bb=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+  const ha=areaHa(ring), cen=[(bb[0]+bb[2])/2,(bb[1]+bb[3])/2];
+  if(ha>5000) throw new Error("el lote tiene más de 5.000 ha; medí lotes individuales");
+    const fin=hoyISO(), gran={}; const pNisar=pasadasNisar(bb,HIST_INI,fin).catch((e)=>{ console.warn("NISAR",e); return null; });
+    (await granulos(bb,HIST_INI,fin)).forEach(g=>(gran[g.fecha]=gran[g.fecha]||[]).push(g));
+    const fechas=Object.keys(gran).sort(); if(!fechas.length) throw new Error("no hay pasadas DSWx-S1 sobre este lote");
+    if(!vivo()) return null;
+    // grilla de píxeles del lote a zoom 12 (~33 m a esta latitud, cercano a los 30 m de DSWx-S1)
+    const z=ZC, tx0=Math.floor(lon2t(bb[0],z)), tx1=Math.floor(lon2t(bb[2],z)), ty0=Math.floor(lat2t(bb[3],z)), ty1=Math.floor(lat2t(bb[1],z));
+    const nx=tx1-tx0+1, ny=ty1-ty0+1, W=nx*T, H=ny*T;
+    const c0=Math.floor((lon2t(bb[0],z)-tx0)*T), c1=Math.ceil((lon2t(bb[2],z)-tx0)*T), r0=Math.floor((lat2t(bb[3],z)-ty0)*T), r1=Math.ceil((lat2t(bb[1],z)-ty0)*T);
+    const dentro=[], haP=[]; let haLote=0;
+    for(let r=r0;r<r1;r++){ const lat=t2lat(ty0+(r+.5)/T,z), h=haPx(lat,z); for(let c=c0;c<c1;c++){ const lon=t2lon(tx0+(c+.5)/T,z); if(pip(lon,lat,ring)){ dentro.push(r*W+c); haP.push(h); haLote+=h; } } }
+    if(dentro.length<9) throw new Error("el lote es demasiado chico para un radar de 30 m (menos de 9 píxeles)");
+    const npx=dentro.length, porTile={};
+    dentro.forEach((g,i)=>{ const r=(g/W)|0, c=g%W, k=((r/T)|0)*nx+((c/T)|0); (porTile[k]=porTile[k]||[]).push(i); });
+    const tiles=Object.keys(porTile).map(k=>({tx:tx0+(k%nx), ty:ty0+((k/nx)|0), idx:porTile[k]}));
+    const val=new Uint16Array(npx), agu=new Uint16Array(npx), obs=[]; let hechas=0, err=0;
+    await enParalelo(fechas,6,async(f)=>{
+      if(!vivo()) return null; let n=0,a=0,g=0;
+      try{ const p=await plantilla(f,"anal");
+        for(const t of tiles){ const cl=await tileCls(urlTile(p.tpl,z,t.tx,t.ty)); if(!cl) continue;
+          for(const i of t.idx){ const gi=dentro[i], r=((gi/W)|0)-(t.ty-ty0)*T, c=(gi%W)-(t.tx-tx0)*T, v=cl[r*T+c]; if(!v) continue;
+            val[i]++; n++; if(v>1){ agu[i]++; a++; if(v===3) g++; } } } }
+      catch(e){ err++; console.warn(f,e); }
+      if(n>=Math.max(9,COBERTURA*npx)){ const gr=(gran[f]||[]).find(x=>!x.bb||(cen[0]>=x.bb[0]&&cen[0]<=x.bb[2]&&cen[1]>=x.bb[1]&&cen[1]<=x.bb[3]))||(gran[f]||[])[0];
+        obs.push(punto(f,n,a,g,gr&&gr.ur)); }
+      hechas++; prog(hechas/fechas.length,`Midiendo el lote en ${fechas.length} pasadas de radar (${fmtC(fechas[0])} de ${fechas[0].slice(0,4)} a hoy): ${hechas} de ${fechas.length}${err?` · ${err} sin respuesta`:""}`);
+    });
+    if(!vivo()) return null;
+    if(err && err>=fechas.length*0.9) throw new Error("el servidor de mapas no respondió. Probá con el proxy en Ajustes");
+    obs.sort((x,y)=>x.fecha<y.fecha?-1:1);
+    // frecuencia por píxel y ambientes
+    const sup={p:0,f:0,o:0,s:0}; let haCub=0; const cls=new Array(npx);
+    for(let i=0;i<npx;i++){ if(val[i]<MIN_OBS){ cls[i]=null; continue; } const k=claseDe(agu[i]/val[i]).k; cls[i]=k; sup[k]+=haP[i]; haCub+=haP[i]; }
+    // capa en el mapa
+    const cw=c1-c0, ch=r1-r0, cv=document.createElement("canvas"); cv.width=cw; cv.height=ch; const cx=cv.getContext("2d"), im=cx.createImageData(cw,ch);
+    for(let i=0;i<npx;i++){ const k=cls[i]; const gi=dentro[i], r=((gi/W)|0)-r0, c=(gi%W)-c0, o=(r*cw+c)*4;
+      if(k===null) im.data.set([255,255,255,60],o); else im.data.set(AMB.find(a=>a.k===k).col,o); }
+    cx.putImageData(im,0,0);
+    const w=t2lon(tx0+c0/T,z), e=t2lon(tx0+c1/T,z), n=t2lat(ty0+r0/T,z), s=t2lat(ty0+r1/T,z);
+    cv.toBlob((b)=>{ if(!vivo()) return null; mapR.getSource("frec").updateImage({url:URL.createObjectURL(b),coordinates:[[w,n],[e,n],[e,s],[w,s]]}); mapR.setLayoutProperty("frec","visibility","visible"); });
+    const nisar=await pNisar; if(!vivo()) return null;
+    return {nisar,nombre,ring,ha,haLote,fechas,obs,gran,npx,dentro,W,z,tx0,ty0,val,agu,cls,sup,haCub,capa:{cv,coords:[[w,n],[e,n],[e,s],[w,s]]}};
+}
+function mostrarLote(R){ ULT=R; mapR.getSource("caja").setData({type:"Feature",geometry:{type:"Polygon",coordinates:[R.ring]}});
+  try{ mapR.setLayoutProperty("nisar","visibility","none"); }catch(e){}
+  R.capa.cv.toBlob((b)=>{ if(ULT!==R) return; mapR.getSource("frec").updateImage({url:URL.createObjectURL(b),coordinates:R.capa.coords}); mapR.setLayoutProperty("frec","visibility","visible"); });
+  verInforme(R); }
+let TEL=null;
+async function informe(anillo, nombre){
+  const id={}; INF=id; const tel=TEL; TEL=null; const ring=cerrarAnillo(anillo);
+  const xs=ring.map(p=>p[0]), ys=ring.map(p=>p[1]), bb=[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)];
+  const ha=areaHa(ring), cen=[(bb[0]+bb[2])/2,(bb[1]+bb[3])/2];
+  mapR.getSource("caja").setData({type:"Feature",geometry:{type:"Polygon",coordinates:[ring]}});
+  try{ mapR.setLayoutProperty("frec","visibility","none"); mapR.setLayoutProperty("nisar","visibility","none"); }catch(e){}
+  panel(`<div class="ce-k">Informe hídrico del lote · Napa</div><div class="ce-h">${esc(nombre)}</div><div class="ce-s">${fmt(ha)} ha · ${cen[1].toFixed(4)}, ${cen[0].toFixed(4)}</div><div class="carga" id="ceC">Buscando en el catálogo de la NASA todas las pasadas de radar sobre el lote…</div><div class="prog cl"><i id="ceB"></i></div>`);
+  const prog=(f,t)=>{ if(INF!==id) return; const c=$("ceC"), b=$("ceB"); if(c) c.textContent=t; if(b) b.style.width=Math.round(f*100)+"%"; };
+  try{ const R=await medirLote(anillo,nombre,prog,()=>INF===id); if(R&&INF===id){ R.tel=tel; mostrarLote(R); } }
+  catch(e){ console.error(e); if(INF!==id) return; const c=$("ceC"); if(c){ c.className="ce-s"; c.textContent="No se pudo medir: "+e.message; } }
+}
+
+
+/* ---------- oportunidades comerciales (reglas orientativas, a validar con agronomía) ---------- */
+const RECOS=[
+  {k:"bajos", nom:"Prescripción de siembra variable para bajos", col:"#2868d6",
+   cuando:(r)=>r.pctB>=.10, ha:(r)=>r.bajos,
+   que:"Mapa de ambientes cargado a la sembradora: menos semilla y fertilizante en los bajos, más en las lomas. Semilla de materiales con mejor comportamiento ante excesos hídricos para esas zonas.",
+   por:(r)=>`${Math.round(r.pctB*100)}% del lote se anega con frecuencia.`},
+  {k:"pastura", nom:"Pasturas para bajos casi siempre con agua", col:"#143478",
+   cuando:(r)=>r.haCub&&r.permanente/r.haCub>=.10, ha:(r)=>r.permanente,
+   que:"Esas hectáreas difícilmente paguen un cultivo agrícola. Semilla de pasturas o forrajeras tolerantes al anegamiento para uso ganadero, o dejarlas fuera de la siembra.",
+   por:(r)=>`${fmt(r.permanente)} ha con agua en la mitad o más de las pasadas.`},
+  {k:"evento", nom:"Reposición tras el anegamiento", col:"#c8372d",
+   cuando:(r)=>r.e==="r", ha:(r)=>r.ha,
+   que:"Recorrer el lote: con varios días de agua se pierden plantas y nitrógeno. Semilla para resiembra donde falló el cultivo y fertilización nitrogenada donde el análisis lo indique.",
+   por:(r)=>`${r.dmin} días bajo agua confirmados en el evento.`},
+  {k:"seguro", nom:"Seguro y trámite de emergencia", col:"#b07408",
+   cuando:(r)=>r.e==="r"||r.e==="a"||r.pctB>=.10, ha:(r)=>r.ha,
+   que:"Acompañar al socio en la declaración de emergencia agropecuaria con el informe de Napa como respaldo, y ofrecer cobertura contra excesos hídricos para la próxima campaña.",
+   por:(r)=>r.e==="r"?"Anegamiento prolongado confirmado en el evento.":r.e==="a"?"Anegamiento posible en el evento.":`Lote con ${Math.round(r.pctB*100)}% de bajos frecuentes.`},
+  {k:"alto", nom:"Lote sin limitación por agua", col:"#2f7d4f",
+   cuando:(r)=>r.pctB>=0&&r.pctB<.03&&r.e!=="r"&&r.e!=="a", ha:(r)=>r.ha,
+   que:"El agua no limita el rinde. Candidato al paquete de mayor inversión (genética, fertilización y protección completas), siempre que el suelo y el análisis lo acompañen.",
+   por:()=>"Sin bajos frecuentes ni anegamiento en el evento."}];
+const recosDe=(r)=>r&&!r.error?RECOS.filter(x=>x.cuando(r)):[];
+function seccionRecos(r){ const rs=recosDe(r); if(!rs.length) return "";
+  return `<div class="sec">Qué ofrecerle a este socio</div>${rs.map(x=>`<div class="reco2" style="border-color:${x.col}"><b>${x.nom}</b><small>${x.por(r)} · ${fmt(x.ha(r))} ha</small><p>${x.que}</p></div>`).join("")}
+   <p class="ce-s" style="font-size:11px">Reglas orientativas basadas solo en el comportamiento del lote frente al agua. Las debe validar el equipo de agronomía antes de ofrecerlas.</p>`; }
+
+/* ---------- alertas: cambio en la última pasada frente a lo normal del lote ---------- */
+const mediana=(a)=>{ if(!a.length) return null; const b=a.slice().sort((x,y)=>x-y), m=b.length>>1; return b.length%2?b[m]:(b[m-1]+b[m])/2; };
+function alertaDe(obs){ if(!obs||obs.length<4) return null; const u=obs[obs.length-1], normal=mediana(obs.slice(0,-1).map(o=>o.pct)), anom=u.pct-normal;
+  const nivel = (u.lo>=CFG.U && anom>=20) ? "alta" : (u.pct>=15 && anom>=10) ? "media" : null;
+  return {fecha:u.fecha,pct:u.pct,lo:u.lo,hi:u.hi,normal:Math.round(normal),anom:Math.round(anom),nivel,dias:Math.round(DIA(hoyISO())-DIA(u.fecha))}; }
+const telLimpio=(t)=>String(t||"").replace(/[^0-9]/g,"");
+function textoAlerta(r){ const a=r.alerta, rc=recosDe(r).filter(x=>x.k!=="alto")[0];
+  return `*Napa · Alerta de agua*\nLote: ${r.nombre} (${fmt(r.ha)} ha)\nRadar del ${fmtF(a.fecha)}: ${a.pct}% del lote con agua (entre ${a.lo} y ${a.hi}%).\nLo normal para este lote: ${a.normal}%.\n${rc?`Sugerencia: ${rc.nom.toLowerCase()}.\n`:""}Fuente: radar Sentinel-1, NASA OPERA DSWx-S1.\n${location.href.split("#")[0].split("?")[0]}`; }
+const MSJ=[]; const regMsj=(texto,tel)=>MSJ.push({texto,tel})-1;
+const puedeEnviar=(tel)=>((CFG.gId&&CFG.gTok)||(CFG.alSrv&&CFG.clave))&&telLimpio(tel).length>=8;
+function botonEnviar(texto,tel){ return puedeEnviar(tel)?`<button class="wa" onclick="enviarWA(this,${regMsj(texto,tel)})">Enviar ahora</button>`:""; }
+async function enviarWA(b,i){ const m=MSJ[i]; if(!m) return; b.disabled=true; b.textContent="Enviando…";
+  try{ let r;
+    if(CFG.gId&&CFG.gTok) r=await fetch(`${CFG.gUrl.replace(/\/+$/,"")}/waInstance${encodeURIComponent(CFG.gId)}/sendMessage/${encodeURIComponent(CFG.gTok)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chatId:telLimpio(m.tel)+"@c.us",message:m.texto})});
+    else r=await fetch(CFG.alSrv.replace(/\/+$/,"")+"/alerta",{method:"POST",headers:{"Content-Type":"application/json","X-Clave":CFG.clave},body:JSON.stringify({telefono:m.tel,mensaje:m.texto})});
+    const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.error||j.message||(r.status===401||r.status===403?"idInstance o token incorrectos":"error "+r.status)); b.textContent="Enviado ✓"; }
+  catch(e){ console.error(e); b.disabled=false; b.textContent="Reintentar"; aviso("No se pudo enviar: "+e.message,5000); } }
+function linkWA(texto,tel){ return `https://wa.me/${telLimpio(tel)}?text=${encodeURIComponent(texto)}`; }
+function tarjetaAlerta(r,i){ const a=r.alerta;
+  return `<div class="alerta ${a.nivel}"><div><b>${esc(r.nombre)}</b><small>${a.pct}% con agua el ${fmtC(a.fecha)} · lo normal es ${a.normal}% · hace ${a.dias} día${a.dias===1?"":"s"}</small></div>
+    <div class="al-b">${i!=null?`<button onclick="abrirDeCartera(${i})">Ver</button>`:""}${botonEnviar(textoAlerta(r),r.tel)}<a class="wa${puedeEnviar(r.tel)?" sec2":""}" href="${linkWA(textoAlerta(r),r.tel)}" target="_blank" rel="noopener">${puedeEnviar(r.tel)?"Abrir WhatsApp":"Avisar por WhatsApp"}</a></div></div>`; }
+/* ---------- cartera: todos los lotes de un archivo ---------- */
+let CART=null;
+function resumen(R){ const tel=R.tel, alerta=alertaDe(R.obs); const ev=R.obs.filter(o=>o.fecha>=CFG.ini&&o.fecha<=CFG.fin), e=estado(ev), d=ev.length>1?duracion(ev):{min:0,max:0}, bajos=R.sup.p+R.sup.f;
+  return {tel,alerta,nombre:R.nombre,ha:R.ha,bajos,permanente:R.sup.p,haCub:R.haCub,pctB:R.haCub?bajos/R.haCub:-1,cub:R.haLote?R.haCub/R.haLote:0,e,dmin:d.min,dmax:d.max,pasadas:R.obs.length}; }
+const colBajos=(p)=>p>=.3?"#143478":p>=.1?"#2868d6":p>=.03?"#80b2f8":"#e4dfd3";
+const COLE={r:"#c8372d",a:"#b07408",g:"#2f7d4f",x:"#868c92"};
+let MODO="alertas";
+function colorLote(r){ if(!r||r.error) return "#00000000"; if(MODO==="evento") return COLE[r.e]; if(MODO==="alertas") return r.alerta&&r.alerta.nivel==="alta"?"#c8372d":r.alerta&&r.alerta.nivel==="media"?"#e8a33b":"#9aa3ab"; if(MODO==="reco"){ const x=recosDe(r)[0]; return x?x.col:"#00000000"; } return r.pctB>=0?colBajos(r.pctB):"#00000000"; }
+function modoMapa(m){ MODO=m; pintarLotes(); verCartera(); }
+function pintarLotes(){ mapR.getSource("lotes").setData({type:"FeatureCollection",features:LOTES.map((L,i)=>{ const r=CART&&CART.res[i];
+  return {type:"Feature",properties:{c:colorLote(r)},geometry:{type:"Polygon",coordinates:[cerrarAnillo(L.ring)]}}; })}); }
+async function medirTodos(){
+  if(!LOTES.length) return; const id={}; INF=id; ULT=null; CART={res:new Array(LOTES.length),R:new Array(LOTES.length),hecho:false};
+  try{ mapR.setLayoutProperty("frec","visibility","none"); mapR.setLayoutProperty("nisar","visibility","none"); }catch(e){}
+  mapR.getSource("caja").setData(vacioFC); pintarLotes(); verCartera();
+  for(let i=0;i<LOTES.length;i++){ if(INF!==id) return; const L=LOTES[i];
+    const prog=(f,t)=>{ if(INF!==id) return; const c=$("ceC"), b=$("ceB"); if(c) c.textContent=`Lote ${i+1} de ${LOTES.length} · ${L.nombre}: ${t}`; if(b) b.style.width=Math.round((i+f)/LOTES.length*100)+"%"; };
+    try{ const R=await medirLote(L.ring,L.nombre,prog,()=>INF===id); if(!R) return; R.tel=L.tel; CART.R[i]=R; CART.res[i]=resumen(R); }
+    catch(e){ console.warn(L.nombre,e); CART.res[i]={nombre:L.nombre,ha:areaHa(cerrarAnillo(L.ring)),error:e.message}; }
+    if(INF!==id) return; pintarLotes(); verCartera(); }
+  CART.hecho=true; verCartera();
+}
+function verCartera(){ if(!CART) return; const ok=CART.res.map((r,i)=>[r,i]).filter(([r])=>r&&!r.error), n=CART.res.filter(Boolean).length;
+  const haT=ok.reduce((a,[r])=>a+r.haCub,0), haB=ok.reduce((a,[r])=>a+r.bajos,0), conf=ok.filter(([r])=>r.e==="r"), pos=ok.filter(([r])=>r.e==="a");
+  const haC=conf.reduce((a,[r])=>a+r.ha,0), filas=CART.res.map((r,i)=>[r,i]).filter(([r])=>r).sort((x,y)=>(y[0].pctB||-1)-(x[0].pctB||-1));
+  const EV={r:"Confirmado",a:"Posible",g:"No",x:"Sin datos"};
+  panel(`<div class="ce-k">Cartera de lotes · Napa</div><div class="ce-h">${LOTES.length} lotes · ${fmt(LOTES.reduce((a,L)=>a+areaHa(cerrarAnillo(L.ring)),0))} ha</div>
+   ${CART.hecho?"":`<div class="carga" id="ceC">Midiendo…</div><div class="prog cl"><i id="ceB" style="width:${Math.round(n/LOTES.length*100)}%"></i></div>`}
+   ${ok.length?`<div class="ce-kp" style="margin-top:14px"><div><small>Bajos que se anegan con frecuencia</small><b>${fmt(haB)} ha</b><small>${haT?Math.round(haB/haT*100):0}% de ${fmt(haT)} ha con historia suficiente</small></div>
+     <div><small>Anegamiento prolongado en el evento</small><b>${fmt(haC)} ha</b><small>${conf.length} lotes confirmados · ${pos.length} posibles</small></div></div>`:""}
+   ${(()=>{ if(!ok.length) return ""; const al=ok.filter(([r])=>r.alerta&&r.alerta.nivel).sort((p,q)=>q[0].alerta.anom-p[0].alerta.anom);
+     const ult=ok.map(([r])=>r.alerta&&r.alerta.fecha).filter(Boolean).sort().pop();
+     if(!al.length) return `<div class="sec">Novedades de la última pasada</div><p class="ce-s">Ningún lote tiene más agua que lo normal${ult?` en la última pasada (${fmtF(ult)})`:""}.</p>`;
+     const resumenWA=`*Napa · Novedades de agua*\n${al.length} lote${al.length>1?"s":""} con más agua que lo normal en la última pasada de radar:\n`+al.map(([r])=>`• ${r.nombre}: ${r.alerta.pct}% (normal ${r.alerta.normal}%)`).join("\n")+`\n${location.href.split("#")[0].split("?")[0]}`;
+     return `<div class="sec">Novedades de la última pasada</div><p class="ce-s">${al.length} lote${al.length>1?"s tienen":" tiene"} bastante más agua que lo normal para ese lote. Ordenados por cuánto cambió.</p>${al.map(([r,i])=>tarjetaAlerta(r,i)).join("")}
+       ${puedeEnviar(CFG.telCentro)?`<button class="wa ancho" onclick="enviarWA(this,${regMsj(resumenWA,CFG.telCentro)})">Enviar el resumen al centro primario (${esc(CFG.telCentro)})</button>`:`<a class="wa ancho" href="${linkWA(resumenWA,CFG.telCentro)}" target="_blank" rel="noopener">Mandar el resumen al centro primario por WhatsApp</a>`}`; })()}
+   ${ok.length?`<div class="sec">Mapa</div><div class="modos">${[["alertas","Novedades"],["bajos","Bajos"],["evento","Evento"],["reco","Oportunidad principal"]].map(([k,t])=>`<button class="${MODO===k?"on":""}" onclick="modoMapa('${k}')">${t}</button>`).join("")}</div>
+   <div class="sec">Oportunidades comerciales</div>
+   ${RECOS.map(rc=>{ const ls=ok.filter(([r])=>rc.cuando(r)); if(!ls.length) return ""; const h=ls.reduce((a,[r])=>a+rc.ha(r),0);
+     return `<details class="opo" style="border-color:${rc.col}"><summary><b>${rc.nom}</b><span>${ls.length} lote${ls.length>1?"s":""} · ${fmt(h)} ha</span></summary><p>${rc.que}</p><ul>${ls.map(([r,i])=>`<li onclick="abrirDeCartera(${i})">${esc(r.nombre)} · ${fmt(rc.ha(r))} ha</li>`).join("")}</ul></details>`; }).join("")}
+   <p class="ce-s" style="font-size:11px">Reglas orientativas según el comportamiento de cada lote frente al agua; las valida el equipo de agronomía antes de ofrecerlas.</p>`:""}
+   <div class="sec">Lotes, de más a menos bajos</div>
+   <table class="amb cart"><tr><th>Lote</th><th>ha</th><th>Bajos</th><th>Evento</th></tr>
+   ${filas.map(([r,i])=>r.error?`<tr><td>${esc(r.nombre)}<small>${esc(r.error)}</small></td><td>${fmt(r.ha)}</td><td>—</td><td>—</td></tr>`
+     :`<tr class="clic" onclick="abrirDeCartera(${i})"><td><i style="background:${r.pctB<0?"#fff;border:1px solid #ccc":colBajos(r.pctB)}"></i>${esc(r.nombre)}</td><td>${fmt(r.ha)}</td><td>${r.pctB<0?"s/d":Math.round(r.pctB*100)+"%"}</td><td><span style="color:${COLE[r.e]}">●</span> ${EV[r.e]}${r.dmin?` · ${r.dmin} d`:""}</td></tr>`).join("")}</table>
+   <p class="ce-s">Bajos: parte del lote que se anegó en el 20% o más de las pasadas de radar desde 2024 (s/d: todavía sin pasadas suficientes). Evento: ${fmtC(CFG.ini)} al ${fmtC(CFG.fin)}, más de ${CFG.N} días con más del ${CFG.U}% del lote bajo agua. Tocá un lote para ver su informe.</p>
+   ${CART.hecho?`<div class="ce-btn"><button class="pri" onclick="csvCartera()">Cartera (CSV)</button><button onclick="print()">Imprimir o PDF</button></div>`:""}`); }
+function abrirDeCartera(i){ const R=CART&&CART.R[i]; if(!R) return; const L=LOTES[i]; INF=null;
+  const xs=L.ring.map(p=>p[0]), ys=L.ring.map(p=>p[1]); const h=Math.min(440,innerWidth*.28); mapR.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:{top:110,bottom:110,left:h,right:h},maxZoom:15,duration:800});
+  mostrarLote(R); }
+function volverCartera(){ ULT=null; try{ mapR.setLayoutProperty("frec","visibility","none"); mapR.setLayoutProperty("nisar","visibility","none"); }catch(e){} mapR.getSource("caja").setData(vacioFC); aviso(""); verCartera(); }
+function csvCartera(){ if(!CART) return; bajar("napa_cartera.csv","lote,ha,ha_bajos_frecuentes,pct_bajos,pct_lote_clasificado,pasadas,evento,dias_confirmados,dias_posibles,oportunidades,error\n"+CART.res.filter(Boolean).map(r=>r.error?[JSON.stringify(r.nombre),r.ha.toFixed(1),"","","","","","","","",JSON.stringify(r.error)].join(","):[JSON.stringify(r.nombre),r.ha.toFixed(1),r.bajos.toFixed(1),r.pctB<0?"":Math.round(r.pctB*100),Math.round(r.cub*100),r.pasadas,r.e==="r"?"confirmado":r.e==="a"?"posible":r.e==="g"?"no":"sin datos",r.dmin,r.dmax,JSON.stringify(recosDe(r).map(x=>x.nom).join(" | ")),""].join(",")).join("\n"),"text/csv"); }
+const esc=(t)=>String(t).replace(/[&<>"]/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const mesC=(f)=>new Date(f+"T12:00:00Z").toLocaleDateString("es-AR",{month:"short",year:"2-digit",timeZone:"UTC"});
+function serieSVG(obs,ini,fin){
+  const Wd=360,Hd=128,L=30,R=6,Tp=8,Bt=22, d0=DIA(ini), d1=DIA(fin), X=(f)=>L+(DIA(f)-d0)/Math.max(1,d1-d0)*(Wd-L-R), Y=(v)=>Tp+(1-v/100)*(Hd-Tp-Bt);
+  let s=`<svg viewBox="0 0 ${Wd} ${Hd}" class="ser" role="img" aria-label="Porcentaje del lote con agua en cada pasada">`;
+  s+=`<rect x="${X(CFG.ini)}" y="${Tp}" width="${Math.max(0,X(CFG.fin)-X(CFG.ini))}" height="${Hd-Tp-Bt}" fill="#2868d614"/>`;
+  [0,50,100].forEach(v=>s+=`<line x1="${L}" x2="${Wd-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e0d9"/><text x="${L-4}" y="${Y(v)+3}" text-anchor="end">${v}%</text>`);
+  for(let t=new Date(ini.slice(0,7)+"-01T12:00:00Z");t<=new Date(fin+"T12:00:00Z");t.setUTCMonth(t.getUTCMonth()+1)){ const f=t.toISOString().slice(0,10);
+    if(t.getUTCMonth()%3===0 && f>=ini) s+=`<line x1="${X(f)}" x2="${X(f)}" y1="${Hd-Bt}" y2="${Hd-Bt+4}" stroke="#b9b5ab"/><text x="${X(f)}" y="${Hd-6}" text-anchor="middle">${mesC(f)}</text>`; }
+  s+=`<line x1="${L}" x2="${Wd-R}" y1="${Y(CFG.U)}" y2="${Y(CFG.U)}" stroke="#c8372d" stroke-dasharray="3 3"/>`;
+  if(obs.length){ s+=`<polygon fill="#2868d633" points="${obs.map(o=>`${X(o.fecha)},${Y(o.hi)}`).join(" ")} ${obs.slice().reverse().map(o=>`${X(o.fecha)},${Y(o.lo)}`).join(" ")}"/>`;
+    s+=`<polyline fill="none" stroke="#2868d6" stroke-width="1.5" points="${obs.map(o=>`${X(o.fecha)},${Y(o.pct)}`).join(" ")}"/>`;
+    obs.forEach(o=>s+=`<circle cx="${X(o.fecha)}" cy="${Y(o.pct)}" r="1.6" fill="#16324f"><title>${fmtC(o.fecha)}: ${o.pct}% (${o.lo} a ${o.hi}%)</title></circle>`); }
+  return s+`</svg>`; }
+function verInforme(I){
+  const {obs,sup,haCub,ha,haLote}=I, fin=hoyISO(), pct=(v)=>haCub?Math.round(v/haCub*100):0;
+  const ev=obs.filter(o=>o.fecha>=CFG.ini&&o.fecha<=CFG.fin), e=estado(ev), d=ev.length>1?duracion(ev):{min:0,max:0};
+  const pk=obs.length?obs.reduce((a,b)=>b.pct>a.pct?b:a):null, bajos=sup.p+sup.f;
+  const reco = !haCub
+    ? `<b>Todavía no hay suficientes pasadas para clasificar el lote</b> (hacen falta ${MIN_OBS} por píxel). La serie y el evento de abajo sí son válidos.`
+    : bajos>=0.05*haCub
+    ? `<b>${fmt(bajos)} ha (${pct(bajos)}% del lote) se anegan con frecuencia.</b> Son candidatas a manejarse como ambiente bajo: menor densidad y dosis de fertilizante, o un cultivo que tolere el anegamiento. Conviene cruzarlas con mapas de rinde y una recorrida antes de definir la prescripción.`
+    : sup.o>=0.05*haCub
+    ? `<b>El lote se anegó solo en eventos fuertes</b> (${fmt(sup.o)} ha, ${pct(sup.o)}%). El riesgo es bajo en años normales; en campañas húmedas esas zonas son las primeras en quedar bajo agua.`
+    : `<b>No se detectaron bajos que se aneguen</b> en ${obs.length} pasadas de radar. A 30 m de resolución, el lote se comporta como un ambiente homogéneo frente al agua.`;
+  const EST={r:["Anegamiento prolongado confirmado",`Más de ${CFG.N} días con más del ${CFG.U}% del lote bajo agua, entre pasadas consecutivas.`],
+    a:["Anegamiento posible: verificar a campo","El radar no permite confirmarlo ni descartarlo con 95% de confianza."],
+    g:["Sin anegamiento prolongado",`El lote no superó ${CFG.N} días con más del ${CFG.U}% bajo agua.`],x:["Sin datos suficientes","Menos de dos pasadas válidas en el período."]}[e];
+  const n=obs.length, uno=obs[0], ult=obs[n-1];
+  const link=(o)=>o&&o.ur?`<a href="https://cmr.earthdata.nasa.gov/search/granules.umm_json?short_name=${SN}&granule_ur=${encodeURIComponent(o.ur)}" target="_blank" rel="noopener">${esc(o.ur)}</a>`:"—";
+  const deCart=CART&&CART.R.includes(I);
+  panel(`${deCart?`<button class="volver" onclick="volverCartera()">← Volver a la cartera</button>`:""}<div class="ce-k">Informe hídrico del lote · Napa</div><div class="ce-h">${esc(I.nombre)}</div>
+   <div class="ce-s">${fmt(ha)} ha · ${n} pasadas de radar válidas entre ${fmtF(uno?uno.fecha:HIST_INI)} y ${fmtF(ult?ult.fecha:fin)}</div>
+   ${(()=>{ const r=resumen(I); return r.alerta&&r.alerta.nivel?`<div class="sec">Novedad de la última pasada</div>${tarjetaAlerta(r,null)}`:""; })()}
+   <div class="sec">Ambientes hídricos</div>
+   <div class="barra-amb">${AMB.map(a=>sup[a.k]?`<i style="flex:${sup[a.k]};background:${a.css}"></i>`:"").join("")}</div>
+   <table class="amb">${AMB.map(a=>`<tr><td><i style="background:${a.css}"></i>${a.nom}<small>${a.det}</small></td><td>${fmt(sup[a.k])} ha</td><td>${pct(sup[a.k])}%</td></tr>`).join("")}</table>
+   <p class="ce-s">Frecuencia de anegamiento por píxel de 30 m: pasadas con agua sobre pasadas válidas. Se clasificó el ${Math.round(haCub/haLote*100)}% del lote (píxeles con al menos ${MIN_OBS} observaciones); el resto se ve en blanco en el mapa.</p>
+   <div class="reco">${reco}</div>
+   <div class="sec">Serie histórica</div>
+   ${serieSVG(obs,uno?uno.fecha:HIST_INI,fin)}
+   <div class="tiraF"><span>% del lote con agua en cada pasada · banda: intervalo de 95%</span><span style="color:#c8372d">— umbral ${CFG.U}%</span></div>
+   <div class="ce-kp" style="margin-top:10px"><div><small>Máximo con agua</small><b>${pk?pk.pct+"%":"—"}</b><small>${pk?fmtF(pk.fecha):""}</small></div><div><small>Pasadas con más del ${CFG.U}%</small><b>${obs.filter(o=>o.pct>=CFG.U).length}</b><small>de ${n}</small></div></div>
+   ${seccionRecos(resumen(I))}
+   ${seccionNisar(I)}
+   <div class="sec">Evento ${fmtC(CFG.ini)} al ${fmtC(CFG.fin)} de ${CFG.fin.slice(0,4)} (zona sombreada)</div>
+   <div class="ce-est ce-${e}"><b>${EST[0]}</b><small>${EST[1]}</small></div>
+   <div class="ce-kp"><div><small>Días bajo agua confirmados</small><b>${d.min}</b></div><div><small>Días posibles (como máximo)</small><b>${d.max}</b></div></div>
+   <p class="ce-s">Sirve como respaldo técnico para el seguro o la declaración de emergencia agropecuaria; no reemplaza el certificado oficial.</p>
+   <div class="ce-ev"><b>Fuente y método</b>. NASA OPERA DSWx-S1 (mapa de agua de 30 m derivado del radar Sentinel-1, que atraviesa nubes y humo). Clases usadas: agua abierta y vegetación inundada; las máscaras de terreno, sombra y sin dato se descartan. Una pasada cuenta para el lote si cubre al menos el ${Math.round(COBERTURA*100)}% de su superficie. Intervalo binomial con efecto de diseño ${DEFF}. Primer archivo: ${link(uno)}. Último: ${link(ult)}.
+     <br><b>Límites</b>: charcos menores a un píxel de 30 m no se ven; bajo cultivos muy densos el agua puede no detectarse; la historia empieza en septiembre de 2024, así que las frecuencias se afinan con cada pasada nueva (cada 6 a 12 días).</div>
+   <div class="ce-btn"><button class="pri" onclick="print()">Imprimir o PDF</button><button onclick="csvSerie()">Serie (CSV)</button><button onclick="csvMapa()">Mapa por píxel (CSV)</button><button onclick="geoLote()">Lote (GeoJSON)</button><button id="bAmb" style="display:none" onclick="verAmbientes()">Volver al mapa de ambientes</button></div>`);
+}
+function cercana(obs,f){ let m=null,dm=1e9; obs.forEach(o=>{ const d=Math.abs(DIA(o.fecha)-DIA(f)); if(d<dm){dm=d;m=o;} }); return m&&dm<=6?{o:m,d:dm}:null; }
+function seccionNisar(I){
+  const ns=I.nisar, intro=`<p class="ce-s">NISAR (NASA e ISRO, lanzado en 2025) usa radar de banda L, de 24 cm de onda, que atraviesa el cultivo. El agua debajo de las plantas se ve muy brillante, justo donde Sentinel-1 (banda C, la del mapa de arriba) puede no verla. Napa usa NISAR como segunda mirada sobre las mismas fechas.</p>`;
+  if(ns===null) return `<div class="sec">Segunda mirada: NISAR banda L</div>${intro}<p class="ce-s">No se pudo consultar el catálogo de NISAR en este momento.</p>`;
+  if(!ns.length) return `<div class="sec">Segunda mirada: NISAR banda L</div>${intro}<p class="ce-s">Todavía no hay pasadas de NISAR publicadas sobre este lote. Napa las suma solas a medida que la NASA las libera.</p>`;
+  const chips=ns.map(f=>{ const c=cercana(I.obs,f); const alto=c&&c.o.pct>=CFG.U;
+    return `<button class="chipN${alto?" alto":""}" onclick="verNisar('${f}')" title="${c?`Sentinel-1 a ${c.d} días: ${c.o.pct}% con agua`:"Sin Sentinel-1 cercano"}">${fmtC(f)}${c?` · S1 ${c.o.pct}%`:""}</button>`; }).join("");
+  const pares=ns.filter(f=>cercana(I.obs,f)).length;
+  return `<div class="sec">Segunda mirada: NISAR banda L</div>${intro}
+   <p class="ce-s"><b>${ns.length} pasadas de NISAR</b> sobre el lote; ${pares} caen a 6 días o menos de una de Sentinel-1 y sirven para contrastar. Tocá una fecha para verla en el mapa (las marcadas en azul son fechas con agua según Sentinel-1).</p>
+   <div class="chipsN">${chips}</div>
+   <p class="ce-s" style="font-size:11px">NISAR GCOV es un producto provisional de la NASA: se muestra como imagen para contrastar, todavía no entra en el cálculo de ambientes.</p>`; }
+function verNisar(f){ const src=mapR.getSource("nisar"); if(!src) return; src.setTiles([wmsGIBS(NISAR_GIBS,f)]); mapR.setLayoutProperty("nisar","visibility","visible"); mapR.setLayoutProperty("frec","visibility","none");
+  document.querySelectorAll(".chipN").forEach(b=>b.classList.toggle("on",b.getAttribute("onclick").includes(f)));
+  const c=ULT&&cercana(ULT.obs,f); aviso(`NISAR banda L del ${fmtF(f)}${c?` · Sentinel-1 a ${c.d} días: ${c.o.pct}% del lote con agua`:""}. Oscuro: agua abierta; muy brillante: agua bajo vegetación.`);
+  const b=$("bAmb"); if(b) b.style.display="inline-block"; }
+function verAmbientes(){ try{ mapR.setLayoutProperty("nisar","visibility","none"); mapR.setLayoutProperty("frec","visibility","visible"); }catch(e){} aviso(""); document.querySelectorAll(".chipN").forEach(b=>b.classList.remove("on")); const b=$("bAmb"); if(b) b.style.display="none"; }
+function bajar(nombre,texto,tipo){ const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([texto],{type:tipo})); a.download=nombre; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1000); }
+const slug=(t)=>String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/gi,"_").replace(/^_|_$/g,"").toLowerCase()||"lote";
+function csvSerie(){ if(!ULT) return; bajar(`napa_${slug(ULT.nombre)}_serie.csv`,"fecha,pct_agua,ic95_inf,ic95_sup,pct_vegetacion_inundada,pixeles_validos,granulo_nasa\n"+ULT.obs.map(o=>[o.fecha,o.pct,o.lo,o.hi,o.veg,o.n,o.ur||""].join(",")).join("\n"),"text/csv"); }
+function csvMapa(){ if(!ULT) return; const {dentro,W,z,tx0,ty0,val,agu,cls}=ULT, f=["lon,lat,pasadas_validas,pasadas_con_agua,frecuencia,ambiente"];
+  dentro.forEach((g,i)=>{ const r=(g/W)|0, c=g%W; f.push([t2lon(tx0+(c+.5)/T,z).toFixed(6),t2lat(ty0+(r+.5)/T,z).toFixed(6),val[i],agu[i],val[i]?(agu[i]/val[i]).toFixed(3):"",cls[i]?AMB.find(a=>a.k===cls[i]).nom:"sin datos suficientes"].join(",")); });
+  bajar(`napa_${slug(ULT.nombre)}_mapa.csv`,f.join("\n"),"text/csv"); }
+function geoLote(){ if(!ULT) return; const p={nombre:ULT.nombre,ha:Math.round(ULT.ha*10)/10,pasadas:ULT.obs.length}; AMB.forEach(a=>p["ha_"+a.k]=Math.round(ULT.sup[a.k]*10)/10);
+  bajar(`napa_${slug(ULT.nombre)}.geojson`,JSON.stringify({type:"FeatureCollection",features:[{type:"Feature",properties:p,geometry:{type:"Polygon",coordinates:[ULT.ring]}}]}),"application/geo+json"); }
+function cerrarCert(){ INF=null; $("cert").classList.remove("on"); mapR.getSource("caja").setData(vacioFC); try{ mapR.setLayoutProperty("frec","visibility","none"); mapR.setLayoutProperty("nisar","visibility","none"); }catch(e){} aviso(""); }
+
+/* ---------- dibujar o subir lotes ---------- */
+let DIB=null;
+function verDibujo(){ const p=DIB?DIB.pts:[]; mapR.getSource("dib").setData({type:"FeatureCollection",features:(p.length>1?[{type:"Feature",geometry:{type:"LineString",coordinates:p}}]:[]).concat(p.map(c=>({type:"Feature",geometry:{type:"Point",coordinates:c}})))}); }
+function empezarDibujo(){ cerrarCert(); DIB={pts:[]}; mapR.doubleClickZoom.disable(); mapR.getCanvas().style.cursor="crosshair"; $("bDib").textContent="Cancelar dibujo"; aviso("Clic en cada esquina del lote. Doble clic para cerrarlo. Esc cancela."); verDibujo(); }
+function cancelarDibujo(){ DIB=null; verDibujo(); setTimeout(()=>mapR.doubleClickZoom.enable(),300); $("bDib").textContent="Dibujar lote"; aviso(""); }
+function terminarDibujo(){ const p=[]; DIB.pts.forEach(q=>{ const u=p[p.length-1]; if(!u||Math.abs(u[0]-q[0])>1e-6||Math.abs(u[1]-q[1])>1e-6) p.push(q); }); cancelarDibujo();
+  if(p.length<3){ aviso("Un lote necesita al menos 3 esquinas",2500); return; } informe(p,"Lote dibujado"); }
+function lotesDeArchivo(txt){ const out=[];
+  if(/^\s*</.test(txt)){ const x=new DOMParser().parseFromString(txt,"text/xml");
+    x.querySelectorAll("Placemark").forEach((pm)=>{ const nm=pm.querySelector("name"); pm.querySelectorAll("Polygon").forEach((pg)=>{ const c=pg.querySelector("outerBoundaryIs coordinates")||pg.querySelector("coordinates"); if(!c) return;
+      const ring=c.textContent.trim().split(/\s+/).map(t=>t.split(",").slice(0,2).map(Number)).filter(q=>q.length===2&&q.every(isFinite));
+      const dt=[...pm.querySelectorAll("Data, SimpleData")].find(d=>/^(tel|telefono|teléfono|whatsapp|celular)$/i.test(d.getAttribute("name")||"")); const tel=dt?(dt.querySelector("value")||dt).textContent.trim():"";
+      if(ring.length>=3) out.push({nombre:(nm&&nm.textContent.trim())||`Lote ${out.length+1}`,ring,tel}); }); }); }
+  else { const j=JSON.parse(txt), fs=j.type==="FeatureCollection"?j.features:j.type==="Feature"?[j]:[{geometry:j,properties:{}}];
+    fs.forEach((f)=>{ const g=f.geometry||{}, pr=f.properties||{}, ps=g.type==="Polygon"?[g.coordinates]:g.type==="MultiPolygon"?g.coordinates:[];
+      ps.forEach((pc)=>{ if(pc&&pc[0]&&pc[0].length>=3) out.push({nombre:String(pr.nombre||pr.name||pr.Name||pr.lote||pr.id||`Lote ${out.length+1}`),ring:pc[0].map(c=>[+c[0],+c[1]]),tel:String(pr.telefono||pr.tel||pr.whatsapp||pr.celular||"")}); }); }); }
+  return out; }
+let LOTES=[];
+function irALote(i){ const L=LOTES[i]; if(!L) return; document.querySelectorAll("#lotesArch button.lb").forEach((b,k)=>b.classList.toggle("on",k===i));
+  const xs=L.ring.map(p=>p[0]), ys=L.ring.map(p=>p[1]); mapR.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:(()=>{const h=Math.min(440,innerWidth*.28);return {top:110,bottom:110,left:h,right:h};})(),maxZoom:15,duration:800});
+  TEL=L.tel; informe(L.ring,L.nombre); }
+$("bDib").onclick=()=>DIB?cancelarDibujo():empezarDibujo();
+$("bArch").onchange=async(e)=>{ const f=e.target.files[0]; e.target.value=""; if(!f) return;
+  if(/\.kmz$/i.test(f.name)){ aviso("Los KMZ vienen comprimidos: abrilo en Google Earth y guardalo como KML",4000); return; }
+  try{ LOTES=lotesDeArchivo(await f.text()); }catch(err){ LOTES=[]; }
+  if(!LOTES.length){ aviso("No encontré polígonos de lotes en el archivo",3000); return; }
+  CART=null; pintarLotes(); document.body.classList.add("conlotes");
+  $("lotesArch").innerHTML=`<small>${LOTES.length} lote${LOTES.length>1?"s":""} en ${esc(f.name)}</small>`+(LOTES.length>1?`<button class="todos" onclick="medirTodos()">Medir los ${LOTES.length} lotes (cartera)</button>`:"")+LOTES.map((L,i)=>`<button class="lb" onclick="irALote(${i})">${esc(L.nombre)} · ${fmt(areaHa(L.ring))} ha</button>`).join("");
+  if(LOTES.length>1){ const xs=LOTES.flatMap(L=>L.ring.map(p=>p[0])), ys=LOTES.flatMap(L=>L.ring.map(p=>p[1])); mapR.fitBounds([[Math.min(...xs),Math.min(...ys)],[Math.max(...xs),Math.max(...ys)]],{padding:80,maxZoom:14,duration:800});
+    cerrarCert(); aviso(`${LOTES.length} lotes cargados. Tocá uno de la lista o medí toda la cartera.`,4000); } else irALote(0); };
+mapR.on("dblclick",(e)=>{ if(DIB){ e.preventDefault(); terminarDibujo(); } });
+mapR.on("click",(e)=>{ const q=[e.lngLat.lng,e.lngLat.lat];
+  if(DIB){ DIB.pts.push(q); verDibujo(); return; }
+  const a2=document.body.classList.contains("a2"), a3=document.body.classList.contains("a3");
+  if(a3){ const c=celdaParcela(q[0],q[1]); if(c) return informe(c,"Parcela de la cuadrícula"); }
+  if(CAMPO||a2||a3) informe(cuadrado(q[0],q[1]),"Campo de 1 km² alrededor del punto"); });
+$("miUbic").onclick=()=>navigator.geolocation?navigator.geolocation.getCurrentPosition((p)=>{mapR.flyTo({center:[p.coords.longitude,p.coords.latitude],zoom:13});informe(cuadrado(p.coords.longitude,p.coords.latitude),"Campo de 1 km² en tu ubicación");},()=>aviso("No se pudo obtener la ubicación. Tocá el mapa.",3000)):aviso("Tocá el mapa",2000);
+
+/* ---------- actos ---------- */
+function acto(n){
+  document.body.classList.remove("a1","a2","a3"); document.body.classList.add("a"+n); document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.a==n));
+  ponerCorte(corte); if(n!==1) parar(); if(DIB) cancelarDibujo(); if(n===1) cerrarCert();
+  try{ mapR.setLayoutProperty("parc","visibility",n===3?"visible":"none"); mapR.setLayoutProperty("agua","visibility",n===3?"none":"visible"); }catch(e){}
+  mapR.getCanvas().style.cursor=n===1?"":"crosshair";
+  if(n===2) qr(); setTimeout(()=>{mapL.resize();mapR.resize();},50);
+}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>acto(+b.dataset.a));
+addEventListener("keydown",(e)=>{ if(e.target.tagName==="INPUT"||CAMPO) return; if("123".includes(e.key)) acto(+e.key);
+  if(e.key===" "){e.preventDefault();$("play").click();} if(A&&document.body.classList.contains("a1")){ if(e.key==="ArrowRight"){parar();cuadro(Math.min(D.fechas.length-1,K+1));} if(e.key==="ArrowLeft"){parar();cuadro(Math.max(0,K-1));} }
+  if(e.key==="Escape"){ if(DIB) cancelarDibujo(); else cerrarCert(); } });
+function qr(){ const u=location.href.split("#")[0].replace(/[?&]prueba\b/,"")+"#campo";
+  if(location.protocol==="file:"){ $("qr").innerHTML='<div style="width:132px;height:132px;display:grid;place-items:center;color:#555;font:12px Inter;text-align:center;line-height:1.3;padding:8px">Publicá la página en el VPS para que el QR funcione</div>'; return; }
+  try{ const q=qrcode(0,"M"); q.addData(u); q.make(); $("qr").innerHTML=q.createImgTag(4,0); $("qrT").textContent="Escaneá, tocá un punto del norte santafesino y recibí el informe de ese campo. "+u.replace(/^https?:\/\//,""); }catch(e){ $("qr").textContent=u; } }
+
+/* ---------- guardar y cargar mediciones ---------- */
+function empacar(a){ const o=new Uint8Array(Math.ceil(a.length/4)); for(let i=0;i<a.length;i++) o[i>>2]|=a[i]<<((i&3)*2); let s="",ch=0x8000; for(let i=0;i<o.length;i+=ch) s+=String.fromCharCode.apply(null,o.subarray(i,i+ch)); return btoa(s); }
+function desempacar(b,n){ const s=atob(b), a=new Uint8Array(n); for(let i=0;i<n;i++) a[i]=(s.charCodeAt(i>>2)>>((i&3)*2))&3; return a; }
+$("aGuardar").onclick=()=>{ if(!D){aviso("Primero medí la inundación",2500);return;} const {fechas,z,tx0,ty0,nx,ny,W,H,gran}=D;
+  const j=JSON.stringify({v:1,cfg:{ini:CFG.ini,fin:CFG.fin,zona:CFG.zona},fechas,z,tx0,ty0,nx,ny,W,H,gran,cls:D.cls.map(empacar),medido:new Date().toISOString(),prueba:PRUEBA});
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([j],{type:"application/json"})); a.download="napa_mediciones.json"; a.click(); };
+$("bCargar").onchange=async(e)=>{ const f=e.target.files[0]; if(!f) return; try{ const j=JSON.parse(await f.text());
+  Object.assign(CFG,{ini:j.cfg.ini,fin:j.cfg.fin,zona:j.cfg.zona}); D={fechas:j.fechas,z:j.z,tx0:j.tx0,ty0:j.ty0,nx:j.nx,ny:j.ny,W:j.W,H:j.H,gran:j.gran,cls:j.cls.map(b=>desempacar(b,j.W*j.H))};
+  if(j.prueba) $("prueba").style.display="block"; listo(); }catch(err){ console.error(err); $("progT").textContent="No se pudo leer el archivo de mediciones"; } };
+const mapaListo=new Promise(r=>mapR.loaded()?r():mapR.once("load",r));
+async function listo(){ await mapaListo; analizar(); $("splash").style.display="none"; pintarParcelas(); cuadro(0);
+  mapR.fitBounds([[CFG.zona[0],CFG.zona[1]],[CFG.zona[2],CFG.zona[3]]],{padding:{top:120,bottom:200,left:40,right:40},pitch:0,duration:0}); }
+
+/* ---------- ajustes ---------- */
+function llenarAjustes(){ $("aSrv").value=CFG.srv;$("aIni").value=CFG.ini;$("aFin").value=CFG.fin;$("aU").value=CFG.U;$("aN").value=CFG.N;$("aZ").value=CFG.zona.join(",");$("aAl").value=CFG.alSrv;$("aCl").value=CFG.clave;$("aTc").value=CFG.telCentro;$("aGi").value=CFG.gId;$("aGt").value=CFG.gTok;$("aGu").value=CFG.gUrl;
+  $("spIni").textContent=fmtF(CFG.ini); $("spFin").textContent=fmtF(CFG.fin);
+  const ha=(CFG.zona[2]-CFG.zona[0])*111.32*Math.cos(centro[1]*Math.PI/180)*(CFG.zona[3]-CFG.zona[1])*111.32*100; $("spHa").textContent=`${fmt(ha)} hectáreas del norte santafesino`; }
+$("bAj").onclick=()=>{llenarAjustes();$("ajustes").classList.toggle("on");};
+$("aOk").onclick=()=>{ const zona=$("aZ").value.split(",").map(Number); const zc=zona.length===4&&zona.every(isFinite)&&zona.join()!==CFG.zona.join();
+  Object.assign(CFG,{gId:$("aGi").value.trim(),gTok:$("aGt").value.trim(),gUrl:($("aGu").value.trim()||"https://api.green-api.com").replace(/\/+$/,""),alSrv:$("aAl").value.trim(),clave:$("aCl").value,telCentro:$("aTc").value.trim(),srv:$("aSrv").value.trim(),ini:$("aIni").value,fin:$("aFin").value,U:+$("aU").value,N:+$("aN").value}); if(zona.length===4&&zona.every(isFinite)) CFG.zona=zona;
+  ["srv","ini","fin","U","N","alSrv","clave","telCentro","gId","gTok","gUrl"].forEach(k=>LS(k,String(CFG[k]))); LS("zona",CFG.zona.join(",")); for(const k in TPL) delete TPL[k];
+  $("ajustes").classList.remove("on"); if(zc){ location.reload(); return; } if(A){ analizar(); pintarParcelas(); cuadro(K); } llenarAjustes(); };
+$("bMedir").onclick=medirZona;
+
+/* ---------- arranque ---------- */
+llenarAjustes();
+if(CAMPO){ document.body.className="campo"; $("splash").style.display="none"; mapR.jumpTo({center:centro,zoom:8.4,pitch:0}); }
+if(PRUEBA){ $("prueba").style.display="block"; }
+</script>
+<script type="text/napa">
+/* ======== modo ?prueba: servidor simulado para ensayar sin red. NUNCA se usa en la demo real. ======== */
+if(/[?&]prueba\b/.test(location.search)){
+  const real=window.fetch.bind(window);
+  const fechasP=[]; for(let t=Date.parse(CFG.ini);t<=Date.parse(CFG.fin);t+=6*864e5) fechasP.push(new Date(t).toISOString().slice(0,10));
+  const agua=(lon,lat,f)=>{ const d=(Date.parse(f)-Date.parse("2026-03-20"))/864e5, nivel=Math.max(0,Math.sin(Math.min(Math.PI,d/72*Math.PI)))*1.0;
+    const cauce=Math.abs((lon+60.45)+0.25*Math.sin(lat*9))*6, bajo=Math.hypot(lon+60.6,(lat+29.25)*1.3)*2.2;
+    const h=Math.min(cauce,bajo)+0.35*Math.sin(lon*37)*Math.cos(lat*41); return h<nivel*1.25?(h>nivel*.95?3:2):1; };
+  window.fetch=async(u,o)=>{ u=String(u);
+    if(u.includes("collections.umm_json")) return new Response(JSON.stringify({items:[{meta:{"concept-id":"C2949811996-POCLOUD"}}]}));
+    if(u.includes("granules.umm_json")){ const p=+new URL(u).searchParams.get("page_num"); if(p>1) return new Response('{"items":[]}');
+      return new Response(JSON.stringify({items:fechasP.map((f,i)=>({umm:{GranuleUR:`OPERA_L3_DSWx-S1_T20JML_${f.replace(/-/g,"")}T092000Z_PRUEBA_${i}`,TemporalExtent:{RangeDateTime:{BeginningDateTime:f+"T09:20:00Z"}},SpatialExtent:{HorizontalSpatialDomain:{Geometry:{BoundingRectangles:[{WestBoundingCoordinate:-62,SouthBoundingCoordinate:-31,EastBoundingCoordinate:-59,NorthBoundingCoordinate:-28}]}}}}}))})); }
+    if(u.includes("granules.json")&&u.includes("NISAR")) return new Response(JSON.stringify({feed:{entry:fechasP.filter((f,i)=>i%2===1).map(f=>({time_start:f+"T10:00:00Z"}))}}));
+    if(u.includes("tilejson.json")){ const q=new URL(u).searchParams; return new Response(JSON.stringify({tiles:["https://simulado/tiles/{z}/{x}/{y}.png?t="+q.get("temporal").slice(0,10)],minzoom:0})); }
+    if(u.startsWith("https://simulado/")){ const m=u.match(/tiles\/(\d+)\/(\d+)\/(\d+)\.png\?t=(.+)$/), z=+m[1],x=+m[2],y=+m[3],f=m[4];
+      const i=fechasP.indexOf(f), c=new OffscreenCanvas(256,256), ctx=c.getContext("2d"), im=ctx.createImageData(256,256);
+      for(let r=0;r<256;r++){ const lat=t2lat(y+(r+.5)/256,z); for(let k=0;k<256;k++){ const lon=t2lon(x+(k+.5)/256,z);
+        if(i%2===0 ? lon>-60.35 : lon<-60.55) continue; const v=agua(lon,lat,f), p=(r*256+k)*4; const col=v===1?[255,255,255]:v===2?[0,0,255]:[255,0,255]; im.data.set([...col,255],p); } }
+      ctx.putImageData(im,0,0); return new Response(await c.convertToBlob({type:"image/png"}),{headers:{"Content-Type":"image/png"}}); }
+    return real(u,o); };
+}
+</script>
+<script>
+/* Carga MapLibre desde unpkg y, si falla, desde jsDelivr; después arranca la app. */
+(function(){
+  var URLS=["https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl","https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl"];
+  function arrancar(){ var s=document.createElement("script"); s.textContent=[].map.call(document.querySelectorAll('script[type="text/napa"]'),function(x){return x.textContent;}).join("\n;\n"); document.body.appendChild(s); }
+  function fallo(){ document.body.innerHTML='<div style="font:16px/1.5 system-ui;color:#eee;background:#081018;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center"><div><b style="font-size:20px">No se pudo cargar la librería de mapas.</b><br>Abrí este archivo con Chrome o Edge en una computadora con internet (no desde la vista previa del celular ni del chat).</div></div>'; }
+  function probar(i){
+    if(window.maplibregl) return arrancar();
+    if(i>=URLS.length) return fallo();
+    var l=document.createElement("link"); l.rel="stylesheet"; l.href=URLS[i]+".css"; document.head.appendChild(l);
+    var s=document.createElement("script"); s.src=URLS[i]+".js"; s.onload=function(){ probar(window.maplibregl?i:i+1); }; s.onerror=function(){ probar(i+1); }; document.head.appendChild(s);
+  }
+  probar(0);
+})();
+</script>
+</body>
+</html>
