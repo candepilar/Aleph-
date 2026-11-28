@@ -41,7 +41,7 @@
 <header>
   <div>
     <h1>Panel de terminal</h1>
-    <span class="nota">Llegadas previstas y turnos reservados por WhatsApp</span>
+    <span class="nota">Cupos STOP de mañana y su riesgo de no llegar por lluvia</span>
   </div>
   <div>
     <select id="term">
@@ -53,74 +53,78 @@
 </header>
 <div class="wrap">
   <div class="kpis">
-    <div class="kpi"><small>Camiones previstos hoy</small><b id="k1">—</b></div>
-    <div class="kpi"><small>Con turno reservado</small><b id="k2">—</b></div>
-    <div class="kpi"><small>Hora pico</small><b id="k3">—</b></div>
-    <div class="kpi"><small>Horas de fila evitadas</small><b id="k4">—</b></div>
+    <div class="kpi"><small>Cupos asignados mañana</small><b id="k1">—</b></div>
+    <div class="kpi"><small>Cupos en riesgo alto</small><b id="k2" style="color:#b23a2a">—</b></div>
+    <div class="kpi"><small>Confirmados por WhatsApp</small><b id="k3">—</b></div>
+    <div class="kpi"><small>Cupos reasignados</small><b id="k4" style="color:#4f7a35">—</b></div>
   </div>
   <div class="grid2">
     <div class="card">
-      <h2>Llegadas por hora</h2>
-      <p>Sin turno, los camiones se amontonan a la mañana. Con turno, se reparten por debajo de la capacidad de descarga.</p>
+      <h2>Cupos por franja horaria</h2>
+      <p>En rojo, camiones con cupo que probablemente no lleguen por el estado del camino. Ese lugar se puede reasignar antes de que quede vacío.</p>
       <div class="barras" id="barras"></div>
       <div class="eje" id="eje"></div>
       <div class="leyenda">
-        <span><i style="background:#c9b99a"></i>Llegada espontánea</span>
-        <span><i style="background:var(--soja)"></i>Con turno</span>
+        <span><i style="background:#c9b99a"></i>Cupo sin confirmar</span>
+        <span><i style="background:var(--soja)"></i>Confirmado, llega</span>
+        <span><i style="background:#b23a2a"></i>En riesgo por lluvia</span>
         <span><i style="background:none;border-top:2px dashed var(--rojo);height:0;width:14px"></i>Capacidad de descarga</span>
       </div>
     </div>
     <div class="card">
-      <h2>Turnos reservados</h2>
-      <p>Los que reservan desde el WhatsApp aparecen acá al instante.</p>
-      <table><thead><tr><th>Hora</th><th>Origen</th><th>Carga</th><th></th></tr></thead><tbody id="tabla"></tbody></table>
+      <h2>Cupos confirmados por WhatsApp</h2>
+      <p>Cada productor que consulta su cupo aparece acá con su riesgo.</p>
+      <table><thead><tr><th>Franja</th><th>Origen</th><th>Carga</th><th>Riesgo</th><th></th></tr></thead><tbody id="tabla"></tbody></table>
     </div>
   </div>
-  <div class="nota">Datos de demostración: llegadas espontáneas simuladas con una curva típica de cosecha. Los turnos marcados "nuevo" se reservaron en esta demo. Aleph Hackathon Rosario, 28/11/2026.</div>
+  <div class="nota">Datos de demostración: cupos simulados por franja. Las filas marcadas "nuevo" vienen de consultas hechas en esta demo. La asignación de cupos la hace el sistema STOP; esto la complementa. Aleph Hackathon Rosario, 28/11/2026.</div>
 </div>
 <script>
-const CAP = 35; // camiones que puede descargar por hora (ejemplo)
-// Curva típica de llegadas espontáneas en cosecha (camiones/hora), 0..23
-const ESPONTANEA = [4,3,3,3,5,11,20,35,52,59,55,48,41,35,31,29,26,22,18,14,11,8,6,5];
+const CAP = 35; // camiones por hora que puede descargar (ejemplo)
+// Cupos asignados por franja (0..23), concentrados de 18 a 2 como pasa en la realidad
+const CUPOS = [30,26,20,12,10,12,16,18,22,24,26,26,24,22,22,24,26,30,34,35,35,34,33,32];
 const SEMILLA = [
-  {hora:"04:00",origen:"Cañada de Gómez",carga:"2 camiones de soja"},
-  {hora:"05:00",origen:"Totoras",carga:"3 camiones de maíz"},
-  {hora:"14:00",origen:"Armstrong",carga:"1 camión de trigo"},
-  {hora:"16:00",origen:"Las Rosas",carga:"4 camiones de soja"},
-  {hora:"21:00",origen:"Pujato",carga:"2 camiones de trigo"},
+  {franja:"04:00 a 06:00",origen:"Cañada de Gómez",carga:"2 camiones de soja",riesgo:"bajo"},
+  {franja:"06:00 a 08:00",origen:"Arequito",carga:"3 camiones de soja",riesgo:"alto"},
+  {franja:"08:00 a 10:00",origen:"Totoras",carga:"3 camiones de maíz",riesgo:"medio"},
+  {franja:"18:00 a 20:00",origen:"Armstrong",carga:"1 camión de trigo",riesgo:"bajo"},
+  {franja:"20:00 a 22:00",origen:"Chabás",carga:"4 camiones de soja",riesgo:"alto"},
+  {franja:"22:00 a 00:00",origen:"Pujato",carga:"2 camiones de trigo",riesgo:"bajo"},
 ];
-function turnosDemo(){
-  try{return JSON.parse(localStorage.getItem('turnos')||'[]')}catch(e){return[]}
-}
-function contar(t){const m=t.carga.match(/(\d+)/);return m?parseInt(m[1]):1}
+let reasignados = 0;
+function demo(){try{return JSON.parse(localStorage.getItem('cupos')||'[]')}catch(e){return[]}}
+function n(t){const m=t.carga.match(/(\d+)/);return m?parseInt(m[1]):1}
+const COL={alto:'#b23a2a',medio:'#c99a1e',bajo:'#4f7a35'};
 function render(){
   const term=document.getElementById('term').value;
-  const nuevos=turnosDemo().filter(t=>t.destino===term).map(t=>({...t,nuevo:true}));
-  const turnos=[...SEMILLA,...nuevos].sort((a,b)=>a.hora.localeCompare(b.hora));
-  // Con turnos: el 25% de las llegadas pico se reubica en horas valle (efecto del agendamiento)
-  const conTurno=new Array(24).fill(0);
-  turnos.forEach(t=>conTurno[parseInt(t.hora)]+=contar(t)*6); // cada reserva representa su flota recurrente
-  const espont=ESPONTANEA.map(v=>v);
-  const total=espont.reduce((a,b)=>a+b,0)+conTurno.reduce((a,b)=>a+b,0);
-  const max=Math.max(CAP*1.8,...espont.map((v,i)=>v+conTurno[i]));
+  const lista=[...SEMILLA,...demo().filter(c=>c.destino===term).map(c=>({...c,nuevo:true}))]
+    .sort((a,b)=>a.franja.localeCompare(b.franja));
+  const ok=new Array(24).fill(0), rie=new Array(24).fill(0);
+  lista.forEach(c=>{if(c.reasignado)return;const h=parseInt(c.franja);(c.riesgo==='alto'?rie:ok)[h]+=n(c)*3;});
+  const max=Math.max(CAP*1.3,...CUPOS);
   const B=document.getElementById('barras'); B.innerHTML='';
-  espont.forEach((v,i)=>{
+  CUPOS.forEach((v,i)=>{
+    const r=Math.min(rie[i],v), o=Math.min(ok[i],v-r), resto=v-r-o;
     const c=document.createElement('div');c.className='col';
-    c.innerHTML=`<div class="seg" style="height:${conTurno[i]/max*100}%;background:var(--soja)"></div><div class="seg" style="height:${v/max*100}%;background:${v+conTurno[i]>CAP?'#d8a48f':'#c9b99a'}"></div>`;
-    c.title=`${i}:00 — ${v} espontáneos, ${conTurno[i]} con turno`;
+    c.innerHTML=`<div class="seg" style="height:${r/max*100}%;background:#b23a2a"></div><div class="seg" style="height:${o/max*100}%;background:var(--soja)"></div><div class="seg" style="height:${resto/max*100}%;background:#c9b99a"></div>`;
+    c.title=`${i}:00 — ${v} cupos (${o} confirmados, ${r} en riesgo)`;
     B.appendChild(c);
   });
   const cap=document.createElement('div');cap.className='cap';cap.style.bottom=(CAP/max*100)+'%';B.appendChild(cap);
-  document.getElementById('eje').innerHTML=espont.map((_,i)=>`<span>${i%3===0?i+'h':''}</span>`).join('');
-  // Fila evitada: excedente por encima de la capacidad que se mueve a horas valle, ~1 h de espera por camión de exceso
-  const exceso=espont.reduce((a,v)=>a+Math.max(0,v-CAP),0);
-  const reservados=turnos.reduce((a,t)=>a+contar(t),0);
-  const pico=espont.indexOf(Math.max(...espont));
-  document.getElementById('k1').textContent=total.toLocaleString('es-AR');
-  document.getElementById('k2').textContent=reservados;
-  document.getElementById('k3').textContent=pico+':00';
-  document.getElementById('k4').textContent=Math.round(reservados*4.5).toLocaleString('es-AR');
-  document.getElementById('tabla').innerHTML=turnos.map(t=>`<tr><td><b>${t.hora}</b></td><td>${t.origen}</td><td>${t.carga}</td><td>${t.nuevo?'<span class="tag nuevo">nuevo</span>':'<span class="tag">confirmado</span>'}</td></tr>`).join('');
+  document.getElementById('eje').innerHTML=CUPOS.map((_,i)=>`<span>${i%3===0?i+'h':''}</span>`).join('');
+  const enRiesgo=lista.filter(c=>c.riesgo==='alto'&&!c.reasignado).reduce((a,c)=>a+n(c),0);
+  document.getElementById('k1').textContent=CUPOS.reduce((a,b)=>a+b,0);
+  document.getElementById('k2').textContent=enRiesgo;
+  document.getElementById('k3').textContent=lista.reduce((a,c)=>a+n(c),0);
+  document.getElementById('k4').textContent=reasignados;
+  const T=document.getElementById('tabla');
+  T.innerHTML=lista.map((c,i)=>`<tr style="${c.reasignado?'opacity:.45':''}"><td><b>${c.franja.slice(0,5)}</b></td><td>${c.origen}${c.nuevo?' <span class="tag nuevo">nuevo</span>':''}</td><td>${c.carga}</td>
+    <td><b style="color:${COL[c.riesgo]}">${c.riesgo}</b></td>
+    <td>${c.riesgo==='alto'&&!c.reasignado?`<button data-i="${i}" style="font:inherit;font-size:11px;border:1px solid #b23a2a;color:#b23a2a;background:#fff;border-radius:6px;padding:3px 8px;cursor:pointer">Reasignar</button>`:(c.reasignado?'reasignado':'')}</td></tr>`).join('');
+  T.querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=lista[+b.dataset.i];c.reasignado=true;reasignados+=n(c);
+    const src=c.nuevo?null:SEMILLA.find(x=>x.origen===c.origen&&x.franja===c.franja); if(src)src.reasignado=true;
+    if(c.nuevo){const d=demo();const k=d.findIndex(x=>x.origen===c.origen&&x.franja===c.franja&&!x.reasignado);if(k>=0){d[k].reasignado=true;try{localStorage.setItem('cupos',JSON.stringify(d))}catch(e){}}}
+    render();});
 }
 document.getElementById('term').addEventListener('change',render);
 window.addEventListener('storage',render);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cosecha Ruta — ¿Cuándo mando el camión?</title>
+<title>Cosecha Ruta — Llegá a tu cupo</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   :root{
@@ -46,8 +46,8 @@
 </head>
 <body>
 <header>
-  <h1>¿Cuándo mando el camión?</h1>
-  <p>El productor escribe por WhatsApp. Le contestamos si el camino está transitable y a qué hora conviene salir al puerto.</p>
+  <h1>Llegá a tu cupo</h1>
+  <p>El productor manda su cupo del STOP por WhatsApp. Le decimos a qué hora salir del lote y si la lluvia pone en riesgo el viaje.</p>
   <a href="/terminal.html" target="_blank" style="margin-left:auto;color:#5b6b2f;font-size:14px">Panel de la terminal →</a>
 </header>
 <main>
@@ -55,13 +55,13 @@
     <div class="chat-top"><span class="dot"></span> Asistente de cosecha · WhatsApp</div>
     <div id="mensajes">
       <div class="msg bot">Hola 👋 Decime desde dónde salen y a qué terminal van.
-Ej: <i>"Tengo 3 camiones de soja en Casilda para Timbúes"</i></div>
+Ej: <i>"Tengo cupo mañana de 6 a 8 en Timbúes, 3 camiones de soja desde Casilda"</i></div>
     </div>
     <div class="ejemplos">
       <button>3 camiones de soja en Casilda para Timbúes</button>
-      <button>2 camiones de trigo desde Marcos Juárez a San Lorenzo</button>
+      <button>Tengo cupo mañana de 6 a 8 en Timbúes, 3 camiones de soja desde Casilda</button>
       <button>1 camión de maíz en Venado Tuerto para Arroyo Seco</button>
-      <button data-simular="lluvia" style="border-color:#b23a2a;color:#b23a2a">🌧️ Simular lluvia de 40 mm (Casilda)</button>
+      <button data-simular="lluvia" data-msg="Tengo cupo mañana de 6 a 8 en Timbúes, 3 camiones de soja desde Casilda" style="border-color:#b23a2a;color:#b23a2a">🌧️ Mismo cupo, pero llovieron 40 mm</button>
     </div>
     <form id="f"><input id="txt" placeholder="Escribí como en WhatsApp…" autocomplete="off"><button>Enviar</button></form>
   </section>
@@ -101,12 +101,21 @@ function dibujar(r){
     <div class="fila"><span>Camino de tierra</span><b style="color:${c}">${r.camino.estado}</b></div>
     <div class="fila"><span>Lluvia reciente</span><b>${r.camino.mmRecientes} mm</b></div>
     <div class="fila"><span>Viaje</span><b>${r.kmRuta} km · ${r.horasViaje} h</b></div>
-    <div class="fila"><span>Salida recomendada</span><b>${r.mejor? r.mejor.dia+' '+r.mejor.hora : 'esperar'}</b></div>
-    <div class="fila"><span>Espera en terminal</span><b>${r.mejor? r.mejor.espera+' h':'—'}</b></div>
-    ${r.ahorroHoras>0?`<div class="fila"><span>Camión parado evitado</span><b>${r.ahorroHoras} h</b></div>`:''}
+    ${r.planCupo?`<div class="fila"><span>Cupo STOP</span><b>${r.planCupo.dia} ${r.planCupo.franja}</b></div>
+    <div class="fila"><span>Salir del lote</span><b>${r.planCupo.diaSalida} ${r.planCupo.salida}</b></div>
+    <div class="fila"><span>Riesgo de perder el cupo</span><b style="color:${{alto:'#b23a2a',medio:'#c99a1e',bajo:'#4f7a35'}[r.planCupo.riesgo]}">${r.planCupo.riesgo}</b></div>`
+    :`<div class="fila"><span>Mejor salida</span><b>${r.mejor? r.mejor.dia+' '+r.mejor.hora : 'esperar'}</b></div>
+    <div class="fila"><span>Espera en terminal</span><b>${r.mejor? r.mejor.espera+' h':'—'}</b></div>`}
     <div class="lluvia">${dias.map((x,i)=>`<div class="${i>3?'fut':''}" style="height:${Math.max(2,x.mm/max*46)}px" title="${x.fecha}: ${x.mm} mm"></div>`).join('')}</div>
     <div class="lluvia-eje">${dias.map((x,i)=>`<span>${i===3?'hoy':x.fecha.slice(8)}</span>`).join('')}</div>
     <div class="nota">${r.clima.simulado?'⚠️ Escenario simulado (40 mm ayer).':'Lluvia: Open-Meteo (real).'} Espera en terminal: estimación.</div>`;
+}
+function guardarCupo(j){
+  if(!j.planCupo) return;
+  let t=[];try{t=JSON.parse(localStorage.getItem('cupos')||'[]')}catch(e){}
+  t.push({franja:j.planCupo.franja,dia:j.planCupo.dia,origen:j.origen.nombre,destino:j.destino.nombre,
+    carga:`${j.camiones} ${j.camiones>1?'camiones':'camión'}${j.grano?' de '+j.grano:''}`,riesgo:j.planCupo.riesgo,motivo:j.planCupo.motivo});
+  try{localStorage.setItem('cupos',JSON.stringify(t))}catch(e){}
 }
 async function enviar(texto, simular){
   if(!texto.trim())return;
@@ -117,24 +126,11 @@ async function enviar(texto, simular){
     const j=await r.json();
     if(!r.ok){ b.innerHTML=wa(j.error||'No entendí el mensaje.'); return; }
     b.innerHTML=wa(j.texto); dibujar(j);
-    if(j.mejor){
-      const btn=document.createElement('button'); btn.className='reservar';
-      btn.textContent=`Reservar turno ${j.mejor.dia} ${j.mejor.llegada} en ${j.destino.nombre}`;
-      btn.onclick=()=>{
-        const carga=`${j.camiones} ${j.camiones>1?'camiones':'camión'}${j.grano?' de '+j.grano:''}`;
-        let t=[];try{t=JSON.parse(localStorage.getItem('turnos')||'[]')}catch(e){}
-        t.push({hora:j.mejor.llegada,origen:j.origen.nombre,destino:j.destino.nombre,carga});
-        try{localStorage.setItem('turnos',JSON.stringify(t))}catch(e){}
-        btn.remove();
-        const cod='CR-'+Math.random().toString(36).slice(2,6).toUpperCase();
-        burbuja(`✅ *Turno reservado*\n${j.destino.nombre}, ${j.mejor.dia} a las ${j.mejor.llegada}\n${carga} desde ${j.origen.nombre}\nCódigo: *${cod}*\n\nMostrá este código en el ingreso. Si cambia el clima, te aviso.`,'bot');
-      };
-      $m.appendChild(btn); $m.scrollTop=$m.scrollHeight;
-    }
+    guardarCupo(j);
   }catch(e){ b.textContent='No pude consultar ahora. Probá de nuevo.'; }
 }
 document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const t=document.getElementById('txt');enviar(t.value);t.value='';});
-document.querySelectorAll('.ejemplos button').forEach(btn=>btn.addEventListener('click',()=>btn.dataset.simular ? enviar('3 camiones de soja en Casilda para Timbúes', btn.dataset.simular) : enviar(btn.textContent)));
+document.querySelectorAll('.ejemplos button').forEach(btn=>btn.addEventListener('click',()=>btn.dataset.simular ? enviar(btn.dataset.msg, btn.dataset.simular) : enviar(btn.textContent)));
 </script>
 </body>
 </html>
