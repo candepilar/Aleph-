@@ -3,195 +3,237 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cosecha Ruta — Todo para tu cosecha</title>
+<title>Cosecha Ruta · Logística de cosecha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
-  :root{--tierra:#3b2f22;--papel:#f7f3ea;--linea:#d9ceb6;--soja:#5b6b2f;--rojo:#b23a2a;--paja:#efe6d2}
+  :root{
+    --bg:#f6f5f1; --panel:#ffffff; --ink:#1c1b19; --muted:#6d6b65; --line:#e5e2da; --soft:#efede7;
+    --ok:#2f5d3a; --warn:#a8641b; --bad:#a63d2a; --azul:#3c6e8f;
+  }
   *{box-sizing:border-box}
-  body{margin:0;font-family:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;background:var(--papel);color:var(--tierra)}
-  header{padding:20px 22px 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--linea)}
-  .marca{font-family:Georgia,serif;font-size:22px}
-  .marca small{font-family:inherit;font-size:13px;opacity:.6;margin-left:8px}
-  header a{margin-left:auto;color:var(--soja);font-size:14px}
-  #bcr{padding:8px 22px;font-size:13px;background:var(--paja);border-bottom:1px solid var(--linea);display:none}
-  .wrap{max-width:980px;margin:0 auto;padding:22px}
-  h1{font-family:Georgia,serif;font-weight:normal;font-size:30px;margin:6px 0 4px}
-  .sub{margin:0 0 18px;opacity:.75}
-  .barra{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fffdf8;border:1px solid var(--linea);border-radius:10px;padding:12px 14px;margin-bottom:18px}
-  .barra label{font-size:13px;opacity:.75}
-  select,input{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--linea);border-radius:8px;background:#fff;color:var(--tierra)}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
-  .card{background:#fffdf8;border:1px solid var(--linea);border-radius:12px;padding:16px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .15s,transform .15s}
-  .card:hover{border-color:var(--soja);transform:translateY(-1px)}
-  .card .ic{font-size:28px}
-  .card b{display:block;margin:8px 0 4px;font-size:16px}
-  .card span{font-size:13px;opacity:.7}
-  .card.destacada{border-color:var(--soja);background:#f3f5ea}
-  #vista{display:none}
-  .volver{background:none;border:0;color:var(--soja);font:inherit;cursor:pointer;padding:0;margin-bottom:10px}
-  .prov{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;background:#fffdf8;border:1px solid var(--linea);border-radius:10px;padding:12px 14px;margin-bottom:8px}
-  .prov .n{font-weight:600}
-  .prov .d{font-size:13px;opacity:.7}
-  .prov .p{text-align:right;font-family:Georgia,serif;font-size:18px}
-  .prov button{grid-column:2;justify-self:end;font:inherit;font-size:13px;border:0;background:var(--soja);color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
-  .prov button.ok{background:#e9efe0;color:var(--soja)}
-  .tl{display:flex;gap:2px;height:38px;align-items:stretch;margin:6px 0 2px}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;font-size:14px;-webkit-font-smoothing:antialiased}
+  .num{font-variant-numeric:tabular-nums}
+  header{display:flex;align-items:baseline;gap:14px;padding:16px 28px;border-bottom:1px solid var(--line);background:var(--panel)}
+  .marca{font-family:"Source Serif 4",Georgia,serif;font-size:21px;letter-spacing:-.2px}
+  .tag{font-size:12px;color:var(--muted)}
+  header .der{margin-left:auto;font-size:12px;color:var(--muted)}
+  .app{display:grid;grid-template-columns:300px 1fr;min-height:calc(100vh - 57px)}
+  aside{border-right:1px solid var(--line);background:var(--panel);padding:22px 22px 30px}
+  aside h2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:0 0 14px}
+  .campo{margin-bottom:14px}
+  .campo label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+  select,input{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--ink)}
+  .dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sep{height:1px;background:var(--line);margin:18px 0}
+  button.prim{width:100%;font:inherit;font-weight:600;padding:11px;border:0;border-radius:6px;background:var(--ink);color:#fff;cursor:pointer}
+  button.prim:hover{background:#000}
+  .ayuda{font-size:12px;color:var(--muted);line-height:1.5;margin-top:14px}
+  main{padding:24px 28px 40px;min-width:0}
+  .veredicto{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:8px;padding:18px 20px;margin-bottom:18px}
+  .veredicto .kick{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .veredicto h1{font-family:"Source Serif 4",Georgia,serif;font-weight:500;font-size:26px;margin:6px 0 4px;letter-spacing:-.3px}
+  .veredicto p{margin:0;color:var(--muted);line-height:1.5}
+  .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+  .kpi .t{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .kpi .v{font-size:22px;font-weight:600;margin:8px 0 2px;letter-spacing:-.3px}
+  .kpi .s{font-size:12px;color:var(--muted);line-height:1.45}
+  .grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-bottom:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+  .card h3{margin:0 0 2px;font-size:13px;font-weight:600}
+  .card .sub{font-size:12px;color:var(--muted);margin-bottom:12px}
+  #mapa{height:330px;border-radius:6px;border:1px solid var(--line)}
+  .toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:10px}
+  .toggle input{width:auto}
+  svg text{font-family:Inter,sans-serif}
+  .tl{display:flex;gap:2px;height:28px}
   .tl div{flex:1;border-radius:2px}
-  .tl-eje{display:flex;font-size:10px;opacity:.6}.tl-eje span{flex:1}
-  .ventana{background:#f3f5ea;border:1px solid #c9d3b0;border-radius:10px;padding:12px 14px;margin:10px 0 14px}
-  .aviso{font-size:12px;opacity:.6;margin-top:10px}
-  .alerta{background:#fbeee0;border:1px solid #e6c9a8;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:14px}
-  .pedidos{margin-top:22px}
-  .pedidos h3{font-size:14px;margin:0 0 8px}
-  .pedidos li{font-size:13px;margin-bottom:4px}
+  .tl-eje{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:4px}
+  .leyenda{display:flex;gap:14px;font-size:11px;color:var(--muted);margin-top:8px;flex-wrap:wrap}
+  .leyenda i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .caso{background:#fbf8f2;border:1px solid #eadfcb}
+  .caso .fila{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end}
+  .fuentes{font-size:12px;color:var(--muted);line-height:1.7;border-top:1px solid var(--line);padding-top:14px}
+  .fuentes a{color:var(--ink)}
+  .cargando{opacity:.45;transition:opacity .2s}
+  @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}
+  @media(max-width:760px){.app{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}main{padding:18px}header{padding:14px 18px;flex-wrap:wrap}}
 </style>
 </head>
 <body>
 <header>
-  <span class="marca">Cosecha Ruta<small>todo para tu cosecha, en un solo lugar</small></span>
-  <a href="/terminal.html">Panel para terminales →</a>
+  <span class="marca">Cosecha Ruta</span>
+  <span class="tag">Del lote al puerto, con datos reales</span>
+  <span class="der" id="actualizado"></span>
 </header>
-<div id="bcr"></div>
+<div class="app">
+  <aside>
+    <h2>Tu viaje</h2>
+    <div class="campo"><label for="origen">Localidad del campo</label><select id="origen"></select></div>
+    <div class="campo"><label for="destino">Terminal de destino</label><select id="destino"></select></div>
+    <div class="dos">
+      <div class="campo"><label for="camiones">Camiones</label><input id="camiones" type="number" min="1" max="50" value="3"></div>
+      <div class="campo"><label for="grano">Grano</label><select id="grano"><option value="soja">Soja</option><option value="trigo">Trigo</option><option value="maiz">Maíz</option></select></div>
+    </div>
+    <div class="sep"></div>
+    <h2>Cupo STOP</h2>
+    <div class="dos">
+      <div class="campo"><label for="dia">Día</label><select id="dia"><option value="0">Hoy</option><option value="1" selected>Mañana</option><option value="2">Pasado</option></select></div>
+      <div class="campo"><label for="desde">Desde las</label><select id="desde"></select></div>
+    </div>
+    <button class="prim" id="analizar">Analizar viaje</button>
+    <p class="ayuda">El productor también puede consultarlo por WhatsApp, por ejemplo: <i>“tengo cupo mañana de 6 a 8 en Timbúes, 3 camiones de soja desde Casilda”</i>.</p>
+  </aside>
 
-<div class="wrap">
-  <section id="inicio">
-    <h1>¿Qué necesitás para tu cosecha?</h1>
-    <p class="sub">Elegí tu localidad y te mostramos lo que hay cerca, con precio y disponibilidad.</p>
-    <div class="barra">
-      <label for="loc">Tu campo está en</label>
-      <select id="loc"></select>
-      <label for="ha">Hectáreas</label>
-      <input id="ha" type="number" value="200" min="1" style="width:90px">
+  <main id="main">
+    <div class="veredicto" id="veredicto">
+      <div class="kick">Recomendación</div>
+      <h1 id="vTitulo">Analizando…</h1>
+      <p id="vTexto"></p>
     </div>
-    <div class="grid">
-      <button class="card" data-s="flete"><div class="ic">🚛</div><b>Camión / flete</b><span>Transportistas libres cerca para llevar el grano</span></button>
-      <button class="card" data-s="cosechadora"><div class="ic">🌾</div><b>Cosechadora</b><span>Contratistas con máquina disponible</span></button>
-      <button class="card" data-s="embolsadora"><div class="ic">🧺</div><b>Embolsadora y silobolsas</b><span>Guardá el grano en el campo si no podés mandarlo</span></button>
-      <button class="card" data-s="dron"><div class="ic">🚁</div><b>Dron de pulverización</b><span>Te decimos cuándo conviene aplicar y lo mandamos</span></button>
-      <a class="card" href="/camiones.html" style="text-decoration:none"><div class="ic">🗺️</div><b>Camiones en ruta</b><span>Mapa en vivo del flujo hacia los puertos</span></a>
-      <a class="card destacada" href="/cupo.html" style="text-decoration:none"><div class="ic">🎫</div><b>¿Llego a mi cupo?</b><span>Camino, lluvia y camiones en el puerto, por WhatsApp</span></a>
-    </div>
-    <div class="pedidos" id="pedidos"></div>
-    <div class="fuentes" id="precios" style="margin-top:22px"></div>
-    <div class="fuentes" style="margin-top:14px;font-size:12px;opacity:.7;line-height:1.6">
-      <b>Datos reales que usa la plataforma:</b> lluvia por localidad (Open-Meteo) · camiones en playas de los puertos del Gran Rosario (BCR, diario) ·
-      precios de pizarra de la Cámara Arbitral de Rosario (BCR) · tarifa orientativa de fletes de granos (Fetra) · humedad del suelo satelital (NASA SMAP) ·
-      cupos del Sistema de Turnos Obligatorio en Puertos (STOP).
-    </div>
-  </section>
 
-  <section id="vista">
-    <button class="volver" id="volver">← Volver</button>
-    <div id="alertaLluvia"></div>
-    <h1 id="vTitulo"></h1>
-    <p class="sub" id="vSub"></p>
-    <div id="dronInfo"></div>
-    <div id="lista"></div>
-    <p class="aviso" id="avisoProv">Proveedores de ejemplo para la demo. Aleph Hackathon Rosario, 28/11/2026.</p>
-  </section>
+    <div class="kpis">
+      <div class="kpi"><div class="t">Camino de tierra</div><div class="v" id="kCamino">—</div><div class="s" id="kCaminoS"></div></div>
+      <div class="kpi"><div class="t">Puertos del Gran Rosario</div><div class="v num" id="kPuerto">—</div><div class="s" id="kPuertoS"></div></div>
+      <div class="kpi"><div class="t">Carga en juego</div><div class="v num" id="kPlata">—</div><div class="s" id="kPlataS"></div></div>
+      <div class="kpi"><div class="t">Ventana para pulverizar</div><div class="v" id="kDron">—</div><div class="s" id="kDronS"></div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h3>Recorrido</h3>
+        <div class="sub" id="mapaSub"></div>
+        <div id="mapa"></div>
+        <label class="toggle"><input type="checkbox" id="sat"> Humedad del suelo satelital (NASA SMAP, 9 km, datos de hace 2 días)</label>
+      </div>
+      <div style="display:grid;gap:12px">
+        <div class="card">
+          <h3>Lluvia en el origen</h3>
+          <div class="sub">Milímetros por día · últimos 3 días y pronóstico</div>
+          <div id="graficoLluvia"></div>
+        </div>
+        <div class="card">
+          <h3>Pulverización · próximas 48 h</h3>
+          <div class="sub">Apta: viento 3–12 km/h, sin lluvia, Delta T 2–8 °C, de día</div>
+          <div class="tl" id="tl"></div>
+          <div class="tl-eje" id="tlEje"></div>
+          <div class="leyenda"><span><i style="background:var(--ok)"></i>Apta</span><span><i style="background:#d9a988"></i>Viento, ráfagas o humedad</span><span><i style="background:#9ab6c9"></i>Lluvia</span><span><i style="background:#e7e4dc"></i>Noche</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card caso" id="caso" style="display:none;margin-bottom:18px">
+      <h3>Caso real en tu zona</h3>
+      <div class="sub" id="casoSub"></div>
+      <div class="fila">
+        <div id="casoGrafico" style="flex:1;min-width:260px"></div>
+        <p id="casoTexto" style="flex:1;min-width:240px;margin:0;line-height:1.6"></p>
+      </div>
+    </div>
+
+    <div class="fuentes">
+      <b style="color:var(--ink)">Fuentes de datos</b> ·
+      Lluvia, pronóstico horario e historial: <a href="https://open-meteo.com" target="_blank">Open-Meteo</a> ·
+      Camiones en playas portuarias (posición 7 h): <a href="https://www.bcr.com.ar/es/mercados/mercado-de-granos/informacion-comercial/informacion-comercial" target="_blank">Bolsa de Comercio de Rosario</a> ·
+      Precios: <a href="https://www.bcr.com.ar/es/mercados/mercado-de-granos/cotizaciones/cotizaciones-locales-0" target="_blank">Cámara Arbitral de Cereales de Rosario</a> ·
+      Flete: tarifa orientativa Fetra (feb-2026, $64.800/t a 400 km, ajustada por distancia) ·
+      Humedad del suelo: <a href="https://earthdata.nasa.gov/gibs" target="_blank">NASA GIBS / SMAP</a> ·
+      Cupos: Sistema de Turnos Obligatorio para Puertos (STOP).
+      <br>Estimaciones propias: estado del camino según la lluvia acumulada, tiempo de viaje y margen de llegada. Aleph Hackathon Rosario · 28/11/2026.
+    </div>
+  </main>
 </div>
 
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const LOC = {
-  "Casilda":[-33.044,-61.168],"Marcos Juárez":[-32.697,-62.106],"Venado Tuerto":[-33.746,-61.969],"Cañada de Gómez":[-32.816,-61.395],
-  "Firmat":[-33.459,-61.483],"Arequito":[-33.147,-61.469],"Totoras":[-32.584,-61.168],"Las Rosas":[-32.476,-61.58],
-  "Armstrong":[-32.782,-61.603],"Pergamino":[-33.889,-60.573],"Pujato":[-33.017,-61.043],"Chabás":[-33.246,-61.357],
-  "Carcarañá":[-32.857,-61.153],"Bell Ville":[-32.626,-62.689],"Corral de Bustos":[-33.282,-62.184]
-};
-const NOMBRES = {
-  flete:["Transportes Bianchi","Logística Carrizo","Coop. de Transporte del Sur","Fletes Hnos. Gallo","Transportes La Ruta","Camioneros Unidos"],
-  cosechadora:["Contratista Rossi","Servicios Agrícolas Paz","Cosechas Lombardi","Agro Servicios Ferrero","Hnos. Bustos Contratistas","La Pampeana Servicios"],
-  embolsadora:["Embolsados del Sur","Agro Servicios Ferrero","Silos y Bolsas Martínez","El Ombú Servicios","Granos Guardados SRL","Servicios Rurales Paz"],
-  dron:["Agrodron Rosario","Fumigaciones Zona Núcleo","DronAgro Casilda","Vuelo Agro","Aplicaciones Aéreas Ríos","AgroCielo"]
-};
-const SERV = {
-  flete:{t:"Camión / flete",s:"Transportistas con camión libre cerca de tu campo. Precio de referencia: tarifa orientativa de Fetra (feb-2026, $64.800/t a 400 km), estimada para la distancia a Timbúes.",unidad:"por tonelada",precio:(km)=>Math.round(64800*Math.pow(Math.max(km,20)/400,0.7)/100)*100,fmt:v=>"$ "+v.toLocaleString('es-AR'),extra:i=>["Batea 30 t","Tolva 28 t","Batea 30 t","Semirremolque 32 t"][i%4]},
-  cosechadora:{t:"Cosechadora",s:"Contratistas con máquina disponible esta semana.",unidad:"por hectárea",precio:()=>0,fmt:v=>"u$s "+v,extra:i=>["Cabezal sojero 35 pies","Draper 40 pies","Maicero 12 surcos","Cabezal sojero 30 pies"][i%4],usd:[78,72,85,69,90,74]},
-  embolsadora:{t:"Embolsadora y silobolsas",s:"Para guardar el grano en el campo y venderlo cuando convenga.",unidad:"por día + bolsas",precio:()=>0,fmt:v=>"$ "+v.toLocaleString('es-AR'),extra:i=>["Bolsas de 9 pies · 200 t","Bolsas de 10 pies · 250 t","Con extractora","Bolsas de 9 pies · 200 t"][i%4],ars:[180000,165000,210000,150000,195000,175000]},
-  dron:{t:"Dron de pulverización",s:"Entra aunque el lote esté húmedo y la máquina terrestre no pueda.",unidad:"por hectárea",precio:()=>0,fmt:v=>"u$s "+v,extra:i=>["Dron 40 L · 25 ha/h","Dron 30 L · 18 ha/h","Dron 50 L · 30 ha/h"][i%3],usd:[11,9,12,10,13,9.5]}
-};
+const ORIGENES=["Casilda","Marcos Juárez","Venado Tuerto","Cañada de Gómez","Firmat","Arequito","Totoras","Las Rosas","Armstrong","Rufino","Pergamino","Bell Ville","Leones","Pujato","Chabás","Carcarañá","El Trébol","Corral de Bustos"];
+const DESTINOS=[["Timbues","Timbúes"],["Puerto General San Martin","Puerto Gral. San Martín"],["San Lorenzo","San Lorenzo"],["Rosario","Rosario"],["General Lagos","General Lagos"],["Arroyo Seco","Arroyo Seco"]];
 const $=id=>document.getElementById(id);
-Object.keys(LOC).forEach(n=>{const o=document.createElement('option');o.textContent=n;$('loc').appendChild(o)});
-const params=new URLSearchParams(location.search);
-if(params.get('loc')&&LOC[params.get('loc')]) $('loc').value=params.get('loc');
+ORIGENES.forEach(n=>$('origen').add(new Option(n,n)));
+DESTINOS.forEach(([v,n])=>$('destino').add(new Option(n,v)));
+for(let h=0;h<24;h++)$('desde').add(new Option(String(h).padStart(2,'0')+':00',h));
+$('desde').value='6';
 
-function km(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);
-  return 2*R*Math.asin(Math.sqrt(Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2))}
-function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+const fmt=n=>Number(n).toLocaleString('es-AR');
+const millones=v=>'$ '+(v/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+' M';
+const fecha=iso=>{const [y,m,d]=iso.slice(0,10).split('-');return `${d}/${m}`};
+const HEX={ok:'#2f5d3a',warn:'#a8641b',bad:'#a63d2a'};
+const COLOR={transitable:HEX.ok,'con precaución':HEX.warn,intransitable:HEX.bad};
+const RIESGO={bajo:HEX.ok,medio:HEX.warn,alto:HEX.bad};
 
-function proveedores(servicio, loc){
-  const base=LOC[loc];
-  const cerca=Object.entries(LOC).sort((a,b)=>km(base,a[1])-km(base,b[1])).slice(0,5);
-  const nombres=NOMBRES[servicio], off=hash(loc)%nombres.length;
-  return cerca.map(([pueblo,coord],i)=>{
-    const h=hash(servicio+loc+i);
-    return {nombre:nombres[(off+i)%nombres.length],pueblo,dist:Math.max(3,Math.round(km(base,coord)*1.2)+(h%6)),
-      dias:i===0?0:h%3,extra:SERV[servicio].extra(i),i};
-  }).sort((a,b)=>a.dist-b.dist);
-}
-function precio(servicio,p){
-  const S=SERV[servicio];
-  if(servicio==='flete') return S.precio(Math.round(km(LOC[$('loc').value],[-32.667,-60.79])*1.25)) + [0,-500,400,800,-300][p.i%5];
-  if(S.usd) return S.usd[p.i%S.usd.length];
-  return S.ars[p.i%S.ars.length];
-}
-function abrir(servicio){
-  const loc=$('loc').value, ha=+$('ha').value||1, S=SERV[servicio];
-  $('inicio').style.display='none'; $('vista').style.display='block';
-  $('vTitulo').textContent=`${S.t} cerca de ${loc}`; $('vSub').textContent=S.s;
-  $('alertaLluvia').innerHTML = params.get('motivo')==='lluvia' && servicio==='embolsadora'
-    ? `<div class="alerta">🌧️ <b>Tu cupo está en riesgo por la lluvia.</b> En vez de perder el día, embolsá el grano en el campo y mandalo cuando se seque el camino.</div>` : '';
-  $('dronInfo').innerHTML='';
-  if(servicio==='dron') cargarVentanas(loc);
-  const ps=proveedores(servicio,loc);
-  $('lista').innerHTML=ps.map(p=>{
-    const v=precio(servicio,p);
-    const total = servicio==='cosechadora'||servicio==='dron' ? `<div class="d" style="text-align:right">≈ u$s ${Math.round(v*ha).toLocaleString('es-AR')} por ${ha} ha</div>` : '<div></div>';
-    return `<div class="prov"><div><div class="n">${p.nombre}</div><div class="d">${p.pueblo} · a ${p.dist} km · ${p.extra}</div><div class="d">${p.dias===0?'Disponible hoy':p.dias===1?'Disponible mañana':'Disponible en '+p.dias+' días'}</div></div>
-      <div><div class="p">${S.fmt(v)}</div><div class="d" style="text-align:right">${S.unidad}</div></div>${total}
-      <button data-n="${p.nombre}" data-v="${S.fmt(v)}">Pedir por WhatsApp</button></div>`}).join('');
-  $('lista').querySelectorAll('button').forEach(b=>b.onclick=()=>{
-    b.textContent = servicio==='dron'&&mejorVentana ? `✓ Dron agendado ${fh(mejorVentana.desde)}` : '✓ Pedido enviado'; b.className='ok'; b.disabled=true;
-    let ped=[];try{ped=JSON.parse(localStorage.getItem('pedidos')||'[]')}catch(e){}
-    ped.unshift({s:S.t,n:b.dataset.n,v:b.dataset.v,loc}); try{localStorage.setItem('pedidos',JSON.stringify(ped.slice(0,6)))}catch(e){}
-  });
-  $('avisoProv').textContent = servicio==='flete' ? 'Transportistas de ejemplo. Precio: tarifa orientativa de Fetra (feb-2026) estimada por distancia; cada transportista ajusta ±. Aleph Hackathon Rosario, 28/11/2026.' : 'Proveedores y precios de ejemplo para la demo. Aleph Hackathon Rosario, 28/11/2026.';
-  history.replaceState(null,'',`?servicio=${servicio}&loc=${encodeURIComponent(loc)}${params.get('motivo')?'&motivo='+params.get('motivo'):''}`);
-  window.scrollTo(0,0);
-}
-let mejorVentana=null;
-function fh(iso){const d=new Date(iso+':00Z');const hoy=new Date(Date.now()-3*3600e3);const dd=Math.round((Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(hoy.getUTCFullYear(),hoy.getUTCMonth(),hoy.getUTCDate()))/864e5);
-  return (dd===0?'hoy':dd===1?'mañana':'pasado mañana')+' '+iso.slice(11,16)}
-async function cargarVentanas(loc){
-  const [lat,lon]=LOC[loc];
-  $('dronInfo').innerHTML='<div class="ventana">Buscando la mejor ventana para pulverizar con el pronóstico hora por hora…</div>';
-  try{
-    const r=await fetch(`/api/ventanas?lat=${lat}&lon=${lon}`); const v=await r.json(); if(!r.ok)throw 0;
-    mejorVentana=v.mejor;
-    const col=x=>x.apta?'#4f7a35':x.motivo==='de noche'?'#e4dccb':x.motivo==='lluvia'?'#8aa6b8':'#d8a48f';
-    const fin=v.mejor?new Date(new Date(v.mejor.hasta+':00Z').getTime()+3600e3).toISOString().slice(0,16):null;
-    $('dronInfo').innerHTML=`<div class="ventana">
-      <b>${v.mejor?`✅ Mejor ventana: ${fh(v.mejor.desde)} a ${fin.slice(11,16)} (${v.mejor.horas} h)`:'⛔ No hay ventanas aptas en las próximas 48 h'}</b>
-      <div style="font-size:13px;opacity:.75;margin-top:2px">Viento entre 3 y 12 km/h, sin lluvia, Delta T entre 2 y 8 °C, de día. Pronóstico real para ${loc} (Open-Meteo).</div>
-      <div class="tl">${v.horas.map(x=>`<div style="background:${col(x)}" title="${fh(x.hora)} · viento ${x.viento} km/h (ráfagas ${x.rafagas}) · ${x.temp}°C · HR ${x.hr}% · ΔT ${x.deltaT}${x.motivo?' · '+x.motivo:' · APTA'}"></div>`).join('')}</div>
-      <div class="tl-eje">${v.horas.map((x,i)=>`<span>${x.hora.slice(11,13)==='00'||i===0?fh(x.hora).split(' ')[0]:''}</span>`).join('')}</div>
-      <div style="font-size:11px;margin-top:6px;display:flex;gap:12px;flex-wrap:wrap"><span>🟩 apta</span><span style="color:#a0521d">■ viento, ráfagas o humedad</span><span style="color:#5f7d8e">■ lluvia</span><span style="opacity:.6">■ de noche</span></div>
-    </div>`;
-    document.querySelectorAll('#lista button').forEach(b=>{ if(mejorVentana) b.textContent=`Mandar dron · ${fh(mejorVentana.desde)}` });
-  }catch(e){$('dronInfo').innerHTML='<div class="ventana">No pude traer el pronóstico ahora.</div>'}
-}
-function mostrarPedidos(){
-  let ped=[];try{ped=JSON.parse(localStorage.getItem('pedidos')||'[]')}catch(e){}
-  $('pedidos').innerHTML=ped.length?`<h3>Tus pedidos</h3><ul>${ped.map(p=>`<li>${p.s}: ${p.n} (${p.v}) · ${p.loc}</li>`).join('')}</ul>`:'';
-}
-document.querySelectorAll('.card[data-s]').forEach(c=>c.onclick=()=>abrir(c.dataset.s));
-$('volver').onclick=()=>{$('vista').style.display='none';$('inicio').style.display='block';history.replaceState(null,'','/');mostrarPedidos()};
-if(params.get('servicio')&&SERV[params.get('servicio')]) abrir(params.get('servicio'));
-mostrarPedidos();
+const mapa=L.map('mapa',{scrollWheelZoom:false}).setView([-33,-61],8);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapa);
+const capa=L.layerGroup().addTo(mapa);
+const fechaSat=new Date(Date.now()-2*864e5).toISOString().slice(0,10);
+const sat=L.tileLayer(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/SMAP_L3_Passive_Enhanced_Day_Soil_Moisture/default/${fechaSat}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`,{maxNativeZoom:6,maxZoom:19,opacity:.55,attribution:'NASA GIBS'});
+$('sat').onchange=e=>e.target.checked?sat.addTo(mapa):mapa.removeLayer(sat);
 
-fetch('/api/pizarra').then(r=>r.json()).then(p=>{if(!p)return;const f=v=>v?'$ '+v.toLocaleString('es-AR'):'s/c';
-  $('precios').innerHTML=`<h3 style="font-size:14px;margin:0 0 6px">Precios de pizarra · Rosario ${p.fecha}</h3><div style="display:flex;gap:18px;flex-wrap:wrap;font-size:14px"><span>Soja <b>${f(p.soja)}</b>/t</span><span>Maíz <b>${f(p.maiz)}</b>/t</span><span>Trigo <b>${f(p.trigo)}</b>/t</span></div><div style="font-size:11px;opacity:.6;margin-top:4px">Fuente: Cámara Arbitral de Cereales, Bolsa de Comercio de Rosario${p.enVivo?'':' (último dato guardado)'}</div>`}).catch(()=>{});
-fetch('/api/camiones').then(r=>r.json()).then(d=>{if(!d||!d.total)return;const e=$('bcr');
-  e.innerHTML=`🚛 <b>${d.total.toLocaleString('es-AR')} camiones</b> en las playas de los puertos del Gran Rosario a las 7 h del ${d.fecha} · <b>${d.varSemana>=0?'+':''}${d.varSemana}%</b> que la semana pasada <span style="opacity:.6">· Fuente: Bolsa de Comercio de Rosario${d.enVivo?'':' (último dato guardado)'}</span>`;e.style.display='block';}).catch(()=>{});
+function barras(serie,{alto=120,resaltar=-1,futuroDesde=99}={}){
+  const w=Math.max(280,serie.length*44), max=Math.max(10,...serie.map(x=>x.mm)), bw=w/serie.length;
+  return `<svg viewBox="0 0 ${w} ${alto+34}" width="100%" height="${alto+34}" preserveAspectRatio="none">
+    ${serie.map((x,i)=>{const h=Math.max(1,x.mm/max*alto), c=i===resaltar?HEX.bad:i>=futuroDesde?'#c4d4df':'#3c6e8f';
+      return `<rect x="${i*bw+bw*.2}" y="${alto-h+10}" width="${bw*.6}" height="${h}" rx="2" fill="${c}"/>
+      <text x="${i*bw+bw/2}" y="${alto-h+4}" font-size="11" text-anchor="middle" fill="#1c1b19">${x.mm?x.mm:''}</text>
+      <text x="${i*bw+bw/2}" y="${alto+26}" font-size="11" text-anchor="middle" fill="#6d6b65">${x.etiqueta||fecha(x.fecha)}</text>`}).join('')}
+    <line x1="0" x2="${w}" y1="${alto+10}" y2="${alto+10}" stroke="#e5e2da"/></svg>`;
+}
+const hoyAR=()=>new Date(Date.now()-3*3600e3);
+function diaRel(iso){const d=Date.parse(iso.slice(0,10)+'T00:00:00Z'),h=hoyAR();const dd=Math.round((d-Date.UTC(h.getUTCFullYear(),h.getUTCMonth(),h.getUTCDate()))/864e5);return dd===0?'hoy':dd===1?'mañana':dd===2?'pasado mañana':fecha(iso)}
+
+async function analizar(){
+  $('main').classList.add('cargando');
+  const q=new URLSearchParams({origen:$('origen').value,destino:$('destino').value,camiones:$('camiones').value,grano:$('grano').value,dia:$('dia').value,desde:$('desde').value});
+  let r;
+  try{const res=await fetch('/api/tablero?'+q);r=await res.json();if(!res.ok)throw new Error(r.error)}catch(e){$('vTitulo').textContent='No pude consultar los datos ahora.';$('vTexto').textContent=e.message||'';$('main').classList.remove('cargando');return}
+  const p=r.planCupo, c=r.camino, grano=r.plata.grano==='maiz'?'maíz':r.plata.grano;
+
+  const v=$('veredicto');
+  if(p.yaPaso){v.style.borderLeftColor=HEX.warn;$('vTitulo').textContent='Ese cupo ya no se alcanza.';$('vTexto').textContent=`Para llegar a las ${p.franja.slice(0,5)} había que salir ${p.diaSalida} a las ${p.salida}. Pedí reprogramación en el STOP.`}
+  else if(p.riesgo==='alto'){v.style.borderLeftColor=HEX.bad;$('vTitulo').textContent='No conviene salir: riesgo alto de perder el cupo.';$('vTexto').textContent=`${p.motivo} Hay ${millones(r.plata.valorCarga)} de ${grano} en juego. Pedí reprogramación ahora para que la terminal reasigne el lugar.`}
+  else{v.style.borderLeftColor=RIESGO[p.riesgo];$('vTitulo').textContent=`Salí ${p.diaSalida} a las ${p.salida} para llegar a tu cupo.`;$('vTexto').textContent=`Cupo ${p.dia} de ${p.franja} en ${r.destino.nombre}${r.destino.empresas?' ('+r.destino.empresas+')':''}. Riesgo de perderlo: ${p.riesgo}. ${p.motivo}`}
+
+  $('kCamino').innerHTML=`<span style="color:${COLOR[c.estado]}">${c.estado[0].toUpperCase()+c.estado.slice(1)}</span>`;
+  $('kCaminoS').textContent=`${c.mmRecientes} mm en los últimos días${c.diasSecado?` · seco en ~${c.diasSecado} día${c.diasSecado>1?'s':''}`:''}`;
+  $('kPuerto').textContent=fmt(r.puerto.total)+' camiones';
+  $('kPuertoS').textContent=`en playas a las 7 h del ${r.puerto.fecha} · ${r.puerto.varSemana>=0?'+':''}${r.puerto.varSemana}% vs. semana anterior`;
+  $('kPlata').textContent=millones(r.plata.valorCarga);
+  $('kPlataS').textContent=`${r.plata.toneladas} t de ${grano} a $ ${fmt(r.plata.precioTn)}/t (pizarra ${r.plata.fechaPrecio.slice(0,5)}) · flete orientativo $ ${fmt(r.plata.fleteTn)}/t`;
+  const vb=r.ventanas&&r.ventanas.mejor;
+  if(vb){const fin=String((+vb.hasta.slice(11,13)+1)%24).padStart(2,'0');$('kDron').textContent=`${diaRel(vb.desde)} ${vb.desde.slice(11,16)}–${fin}:00`;$('kDronS').textContent=`${vb.horas} h seguidas aptas para dron o pulverizadora`}
+  else{$('kDron').textContent='Sin ventana';$('kDronS').textContent='Viento, lluvia o humedad fuera de rango en 48 h'}
+  $('actualizado').textContent=`Datos consultados a las ${hoyAR().toISOString().slice(11,16)} h`;
+
+  capa.clearLayers();
+  const o=[r.origen.lat,r.origen.lon], d=[r.destino.lat,r.destino.lon];
+  L.polyline([o,d],{color:COLOR[c.estado],weight:4,opacity:.9,dashArray:c.estado==='transitable'?null:'7 7'}).addTo(capa);
+  L.circleMarker(o,{radius:7,color:'#1c1b19',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip(r.origen.nombre,{permanent:true,direction:'left'}).addTo(capa);
+  L.circleMarker(d,{radius:7,color:'#1c1b19',weight:2,fillColor:'#1c1b19',fillOpacity:1}).bindTooltip(r.destino.nombre,{permanent:true,direction:'right'}).addTo(capa);
+  mapa.fitBounds([o,d],{padding:[60,60]});
+  $('mapaSub').textContent=`${r.origen.nombre} → ${r.destino.nombre} · ~${r.kmRuta} km · ${r.horasViaje} h de viaje`;
+
+  const red=x=>Math.round(x*10)/10;
+  const serie=[...r.clima.pasado.map(x=>({...x,mm:red(x.mm)})),{...r.clima.hoy,mm:red(r.clima.hoy.mm),etiqueta:'hoy'},...r.clima.proximos.map(x=>({...x,mm:red(x.mm)}))];
+  $('graficoLluvia').innerHTML=barras(serie,{alto:90,futuroDesde:4});
+
+  if(r.ventanas){const col=x=>x.apta?HEX.ok:x.motivo==='de noche'?'#e7e4dc':x.motivo==='lluvia'?'#9ab6c9':'#d9a988';
+    $('tl').innerHTML=r.ventanas.horas.map(x=>`<div style="background:${col(x)}" title="${diaRel(x.hora)} ${x.hora.slice(11,16)} · viento ${x.viento} km/h, ráfagas ${x.rafagas} · ${x.temp} °C · HR ${x.hr}% · ΔT ${x.deltaT}${x.motivo?' · '+x.motivo:''}"></div>`).join('');
+    const hs=r.ventanas.horas, m=hs[Math.floor(hs.length/2)], u=hs[hs.length-1];
+    $('tlEje').innerHTML=`<span>${diaRel(hs[0].hora)} ${hs[0].hora.slice(11,16)}</span><span>${diaRel(m.hora)} ${m.hora.slice(11,16)}</span><span>${diaRel(u.hora)} ${u.hora.slice(11,16)}</span>`}
+
+  const t=r.tormenta;
+  if(t){$('caso').style.display='block';
+    const idx=t.serie.findIndex(x=>x.fecha===t.fecha);
+    $('casoSub').textContent=`Última tormenta fuerte registrada en ${r.origen.nombre}: ${fecha(t.fecha)}`;
+    $('casoGrafico').innerHTML=barras(t.serie,{alto:80,resaltar:idx});
+    const ct=t.caminoAlDiaSiguiente;
+    $('casoTexto').innerHTML=`El <b>${fecha(t.fecha)}</b> llovieron <b>${t.mm} mm</b> en ${r.origen.nombre} (${t.mm7dias} mm en la semana). A la mañana siguiente el camino de tierra quedó <b style="color:${COLOR[ct.estado]}">${ct.estado}</b>${ct.diasSecado?` y tardaba unos <b>${ct.diasSecado} días</b> en secarse`:''}.<br><br>Ese día, a las 6 de la mañana, Cosecha Ruta le habría avisado a cada productor con cupo que no saliera y le habría propuesto reprogramar, antes de que el camión quedara encajado.`;
+  } else $('caso').style.display='none';
+  $('main').classList.remove('cargando');
+}
+$('analizar').onclick=analizar;
+analizar();
 </script>
 </body>
 </html>
