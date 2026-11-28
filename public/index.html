@@ -66,6 +66,12 @@
       <a class="card destacada" href="/cupo.html" style="text-decoration:none"><div class="ic">🎫</div><b>¿Llego a mi cupo?</b><span>Camino, lluvia y camiones en el puerto, por WhatsApp</span></a>
     </div>
     <div class="pedidos" id="pedidos"></div>
+    <div class="fuentes" id="precios" style="margin-top:22px"></div>
+    <div class="fuentes" style="margin-top:14px;font-size:12px;opacity:.7;line-height:1.6">
+      <b>Datos reales que usa la plataforma:</b> lluvia por localidad (Open-Meteo) · camiones en playas de los puertos del Gran Rosario (BCR, diario) ·
+      precios de pizarra de la Cámara Arbitral de Rosario (BCR) · tarifa orientativa de fletes de granos (Fetra) · humedad del suelo satelital (NASA SMAP) ·
+      cupos del Sistema de Turnos Obligatorio en Puertos (STOP).
+    </div>
   </section>
 
   <section id="vista">
@@ -74,7 +80,7 @@
     <h1 id="vTitulo"></h1>
     <p class="sub" id="vSub"></p>
     <div id="lista"></div>
-    <p class="aviso">Proveedores y precios de ejemplo para la demo. Aleph Hackathon Rosario, 28/11/2026.</p>
+    <p class="aviso" id="avisoProv">Proveedores de ejemplo para la demo. Aleph Hackathon Rosario, 28/11/2026.</p>
   </section>
 </div>
 
@@ -92,7 +98,7 @@ const NOMBRES = {
   dron:["Agrodron Rosario","Fumigaciones Zona Núcleo","DronAgro Casilda","Vuelo Agro","Aplicaciones Aéreas Ríos","AgroCielo"]
 };
 const SERV = {
-  flete:{t:"Camión / flete",s:"Transportistas con camión libre cerca de tu campo.",unidad:"por tonelada",precio:(km)=>Math.round(9000+km*180),fmt:v=>"$ "+v.toLocaleString('es-AR'),extra:i=>["Batea 30 t","Tolva 28 t","Batea 30 t","Semirremolque 32 t"][i%4]},
+  flete:{t:"Camión / flete",s:"Transportistas con camión libre cerca de tu campo. Precio de referencia: tarifa orientativa de Fetra (feb-2026, $64.800/t a 400 km), estimada para la distancia a Timbúes.",unidad:"por tonelada",precio:(km)=>Math.round(64800*Math.pow(Math.max(km,20)/400,0.7)/100)*100,fmt:v=>"$ "+v.toLocaleString('es-AR'),extra:i=>["Batea 30 t","Tolva 28 t","Batea 30 t","Semirremolque 32 t"][i%4]},
   cosechadora:{t:"Cosechadora",s:"Contratistas con máquina disponible esta semana.",unidad:"por hectárea",precio:()=>0,fmt:v=>"u$s "+v,extra:i=>["Cabezal sojero 35 pies","Draper 40 pies","Maicero 12 surcos","Cabezal sojero 30 pies"][i%4],usd:[78,72,85,69,90,74]},
   embolsadora:{t:"Embolsadora y silobolsas",s:"Para guardar el grano en el campo y venderlo cuando convenga.",unidad:"por día + bolsas",precio:()=>0,fmt:v=>"$ "+v.toLocaleString('es-AR'),extra:i=>["Bolsas de 9 pies · 200 t","Bolsas de 10 pies · 250 t","Con extractora","Bolsas de 9 pies · 200 t"][i%4],ars:[180000,165000,210000,150000,195000,175000]},
   dron:{t:"Dron de pulverización",s:"Entra aunque el lote esté húmedo y la máquina terrestre no pueda.",unidad:"por hectárea",precio:()=>0,fmt:v=>"u$s "+v,extra:i=>["Dron 40 L · 25 ha/h","Dron 30 L · 18 ha/h","Dron 50 L · 30 ha/h"][i%3],usd:[11,9,12,10,13,9.5]}
@@ -118,7 +124,7 @@ function proveedores(servicio, loc){
 }
 function precio(servicio,p){
   const S=SERV[servicio];
-  if(servicio==='flete') return S.precio(Math.round(km(LOC[$('loc').value],[-32.667,-60.79])*1.25)) + [0,-600,450,900,-300][p.i%5];
+  if(servicio==='flete') return S.precio(Math.round(km(LOC[$('loc').value],[-32.667,-60.79])*1.25)) + [0,-500,400,800,-300][p.i%5];
   if(S.usd) return S.usd[p.i%S.usd.length];
   return S.ars[p.i%S.ars.length];
 }
@@ -140,6 +146,7 @@ function abrir(servicio){
     let ped=[];try{ped=JSON.parse(localStorage.getItem('pedidos')||'[]')}catch(e){}
     ped.unshift({s:S.t,n:b.dataset.n,v:b.dataset.v,loc}); try{localStorage.setItem('pedidos',JSON.stringify(ped.slice(0,6)))}catch(e){}
   });
+  $('avisoProv').textContent = servicio==='flete' ? 'Transportistas de ejemplo. Precio: tarifa orientativa de Fetra (feb-2026) estimada por distancia; cada transportista ajusta ±. Aleph Hackathon Rosario, 28/11/2026.' : 'Proveedores y precios de ejemplo para la demo. Aleph Hackathon Rosario, 28/11/2026.';
   history.replaceState(null,'',`?servicio=${servicio}&loc=${encodeURIComponent(loc)}${params.get('motivo')?'&motivo='+params.get('motivo'):''}`);
   window.scrollTo(0,0);
 }
@@ -152,6 +159,8 @@ $('volver').onclick=()=>{$('vista').style.display='none';$('inicio').style.displ
 if(params.get('servicio')&&SERV[params.get('servicio')]) abrir(params.get('servicio'));
 mostrarPedidos();
 
+fetch('/api/pizarra').then(r=>r.json()).then(p=>{if(!p)return;const f=v=>v?'$ '+v.toLocaleString('es-AR'):'s/c';
+  $('precios').innerHTML=`<h3 style="font-size:14px;margin:0 0 6px">Precios de pizarra · Rosario ${p.fecha}</h3><div style="display:flex;gap:18px;flex-wrap:wrap;font-size:14px"><span>Soja <b>${f(p.soja)}</b>/t</span><span>Maíz <b>${f(p.maiz)}</b>/t</span><span>Trigo <b>${f(p.trigo)}</b>/t</span></div><div style="font-size:11px;opacity:.6;margin-top:4px">Fuente: Cámara Arbitral de Cereales, Bolsa de Comercio de Rosario${p.enVivo?'':' (último dato guardado)'}</div>`}).catch(()=>{});
 fetch('/api/camiones').then(r=>r.json()).then(d=>{if(!d||!d.total)return;const e=$('bcr');
   e.innerHTML=`🚛 <b>${d.total.toLocaleString('es-AR')} camiones</b> en las playas de los puertos del Gran Rosario a las 7 h del ${d.fecha} · <b>${d.varSemana>=0?'+':''}${d.varSemana}%</b> que la semana pasada <span style="opacity:.6">· Fuente: Bolsa de Comercio de Rosario${d.enVivo?'':' (último dato guardado)'}</span>`;e.style.display='block';}).catch(()=>{});
 </script>

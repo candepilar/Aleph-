@@ -203,6 +203,7 @@ document.getElementById('alerta6').addEventListener('click',async()=>{
 
 🌧️ Anoche llovieron ~${j.camino.mmRecientes} mm en ${j.origen.nombre}. Tu camino a la ruta está *${j.camino.estado}* y se estima seco en ${j.camino.diasSecado} días.
 🎫 Tenés cupo *hoy de 10 a 12* en ${j.destino.nombre} con ${j.camiones} camiones: *no vas a llegar*.
+💰 Son ~${j.plata.toneladas} t de soja: *$${(j.plata.valorCarga/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})} millones* a precio de pizarra (BCR ${j.plata.fechaPrecio}).
 🏗️ Además hoy hay ${j.puerto.total.toLocaleString('es-AR')} camiones en las playas del Gran Rosario.
 
 *Te propongo:*
@@ -225,7 +226,7 @@ document.getElementById('alerta6').addEventListener('click',async()=>{
 • Embolsadora reservada con *${prov}* para hoy. Código *${cod}*.
 • Te aviso apenas el camino esté transitable para pedir el cupo nuevo (estimado: *${j.camino.diasSecado} días*).
 
-No perdiste el día ni el grano. 🌾`,'bot'),600);
+No perdiste el día ni los $${(j.plata.valorCarga/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})} millones de grano. 🌾`,'bot'),600);
     }],
     ['No, gracias','',()=>{burbuja('No, gracias','yo');setTimeout(()=>burbuja('Perfecto. Te sigo avisando si cambia el clima.','bot'),400)}]
   ]);
