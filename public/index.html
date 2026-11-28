@@ -202,13 +202,14 @@
 </head>
 <body>
 <div class="wrap">
-  <nav><span class="marca">Cosecha Ruta</span><span id="actualizado">Gran Rosario</span></nav>
+  <nav><span class="marca">Cosecha Ruta <span style="font-weight:400;color:var(--muted);font-size:13px;margin-left:6px">con Andrómeda Core</span></span><span id="actualizado">Gran Rosario</span></nav>
 
   <div class="tabs" id="tabs">
     <button data-v="campo"><span class="tn">01</span>Tu campo</button>
     <button class="activa" data-v="puerto"><span class="tn">02</span>Llegar al puerto</button>
     <button data-v="maquinaria"><span class="tn">03</span>Alquilar maquinaria</button>
     <button data-v="dronv"><span class="tn">04</span>Repuesto por dron</button>
+    <button data-v="vuelta"><span class="tn">05</span>Carga de vuelta</button>
   </div>
 
   <div class="vista activa" id="v-puerto">
@@ -334,13 +335,23 @@
     </section>
   </div>
 
+  <div class="vista" id="v-vuelta">
+    <h1 class="titulo">El camión ya tiene ruta. Encontrémosle carga.</h1>
+    <p class="bajada">Cuando el camión descarga en el puerto, Andrómeda Core busca cargas compatibles para el regreso: compara desvío, horario, capacidad y aptitud del vehículo, y el transportista decide. Si una carga le hace perder su próximo viaje, la recomendación es volver directo.</p>
+    <ol class="pasos"><li><b>Descarga</b> en la terminal que le indicó Cosecha Ruta.</li><li><b>Andrómeda compara</b> cargas compatibles con su ruta de vuelta.</li><li><b>El transportista decide</b>. La IA propone, las personas deciden.</li></ol>
+    <div style="border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff">
+      <iframe src="https://core.hackaton.somosandromeda.store/" title="Andrómeda Core: carga de vuelta" style="width:100%;height:720px;border:0;display:block" loading="lazy"></iframe>
+    </div>
+    <div class="acciones"><a href="https://core.hackaton.somosandromeda.store/" target="_blank" rel="noopener" style="color:var(--ink);font-size:14px">Abrir Andrómeda Core en pantalla completa ↗</a><small>Módulo desarrollado por Franco Ledesma. Empresas, camiones y cargas simulados para la demo.</small></div>
+  </div>
+
   <footer>
     <b style="color:var(--ink)">Datos</b> — Lluvia y pronóstico: <a href="https://open-meteo.com" target="_blank">Open-Meteo</a>.
     Camiones en playas portuarias: <a href="https://www.bcr.com.ar/es/mercados/mercado-de-granos/informacion-comercial/informacion-comercial" target="_blank">Bolsa de Comercio de Rosario</a>.
     Precios: <a href="https://www.bcr.com.ar/es/mercados/mercado-de-granos/cotizaciones/cotizaciones-locales-0" target="_blank">Cámara Arbitral de Cereales de Rosario</a>.
     Flete: tarifa orientativa Fetra (feb-2026), ajustada por distancia.
     Humedad del suelo: <a href="https://earthdata.nasa.gov/gibs" target="_blank">NASA SMAP</a>.
-    Agua por lote: módulo Napa (NASA OPERA DSWx-S1), desarrollado por Candela Lagar para el NASA Space Apps Challenge 2026 e integrado hoy. Maquinaria: publicada por los propios usuarios (base de datos en vivo). Dron: parámetros de referencia de Zipline (101 km/h de crucero, hasta 1,75 kg de carga, 160 km ida y vuelta); viento actual de Open-Meteo. Operar drones fuera de la vista requiere autorización de la ANAC.
+    Agua por lote: módulo Napa (NASA OPERA DSWx-S1), desarrollado por Candela Lagar para el NASA Space Apps Challenge 2026 e integrado hoy. Carga de vuelta: Andrómeda Core (Franco Ledesma), datos simulados. Maquinaria: publicada por los propios usuarios (base de datos en vivo). Dron: parámetros de referencia de Zipline (101 km/h de crucero, hasta 1,75 kg de carga, 160 km ida y vuelta); viento actual de Open-Meteo. Operar drones fuera de la vista requiere autorización de la ANAC.
     El estado del camino, el horario de salida y los tiempos de entrega son estimaciones propias.<br>
     Aleph Hackathon Rosario · 28 de noviembre de 2026.
   </footer>
