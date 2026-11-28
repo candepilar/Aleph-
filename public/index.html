@@ -87,6 +87,20 @@
   .alta input,.alta select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
   .vacio{color:var(--muted);padding:18px 0;border-bottom:1px solid var(--line)}
   @media(max-width:720px){.alta{grid-template-columns:1fr}}
+  .wa-btn{position:fixed;right:22px;bottom:22px;z-index:1000;background:#1f3d2a;color:#fff;border-radius:999px;padding:13px 20px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+  .wa{position:fixed;right:22px;bottom:84px;z-index:1000;width:360px;max-width:calc(100vw - 32px);height:540px;max-height:calc(100vh - 110px);background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.16);display:none;flex-direction:column;overflow:hidden}
+  .wa.abierto{display:flex}
+  .wa-top{padding:14px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  .wa-top b{font-weight:600}.wa-top small{display:block;color:var(--muted);font-size:12px;font-weight:400}
+  .wa-top button{background:none;color:var(--muted);padding:4px 8px;font-size:18px}
+  .wa-msgs{flex:1;overflow:auto;padding:14px;background:#f4f2ec;display:flex;flex-direction:column;gap:8px}
+  .wa-m{max-width:85%;padding:8px 11px;border-radius:10px;font-size:13.5px;line-height:1.45;white-space:pre-wrap;background:#fff;align-self:flex-start;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+  .wa-m.yo{background:#dcefd6;align-self:flex-end}
+  .wa-sug{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-top:1px solid var(--line)}
+  .wa-sug button{background:#fff;color:var(--ink);border:1px solid var(--line);font-size:12px;padding:6px 10px;white-space:nowrap;font-weight:400}
+  .wa form{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line)}
+  .wa input{flex:1;font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--line);border-radius:999px}
+  .wa form button{padding:10px 16px}
   footer{margin:64px 0 40px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.8}
   footer a{color:var(--ink)}
   .cargando{opacity:.4;transition:opacity .2s}
@@ -120,7 +134,7 @@
     Mi cupo es <select id="dia"><option value="0">hoy</option><option value="1" selected>mañana</option><option value="2">pasado mañana</option></select>
     a las <select id="desde"></select>.
   </div>
-  <div class="acciones"><button id="analizar">Ver recomendación</button><small>También funciona por WhatsApp.</small></div>
+  <div class="acciones"><button id="analizar">Ver recomendación</button><small>Todo esto también funciona por WhatsApp (abajo a la derecha).</small></div>
 
   <div id="main">
     <div class="respuesta">
@@ -219,6 +233,19 @@
   </footer>
 </div>
 
+
+<button class="wa-btn" id="waBtn">Probar por WhatsApp</button>
+<div class="wa" id="wa">
+  <div class="wa-top"><div><b>Cosecha Ruta</b><small>Asistente por WhatsApp · todo lo de esta página, por chat</small></div><button id="waX" aria-label="Cerrar">×</button></div>
+  <div class="wa-msgs" id="waMsgs"></div>
+  <div class="wa-sug" id="waSug">
+    <button>Tengo cupo mañana de 6 a 8 en Timbúes, 3 camiones de soja desde Casilda</button>
+    <button>Busco cosechadora cerca de Firmat</button>
+    <button>Publico cosechadora en Arequito, Servicios Rossi, u$s 80/ha</button>
+    <button>Necesito una correa en Casilda desde Rosario</button>
+  </div>
+  <form id="waF"><input id="waT" placeholder="Escribí un mensaje" autocomplete="off"><button>Enviar</button></form>
+</div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const ORIGENES=["Casilda","Marcos Juárez","Venado Tuerto","Cañada de Gómez","Firmat","Arequito","Totoras","Las Rosas","Armstrong","Rufino","Pergamino","Bell Ville","Leones","Pujato","Chabás","Carcarañá","El Trébol","Corral de Bustos"];
@@ -406,6 +433,18 @@ $('publicar').onclick=async()=>{
   }catch(e){$('aNota').textContent='No se pudo publicar ahora. Probá de nuevo.'}
   $('publicar').disabled=false;
 };
+
+// ================= WhatsApp (demo web del mismo asistente) =================
+const waEsc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/_([^_\n]+)_/g,'<i>$1</i>').replace(/(wa\.me\/\d+)/g,'<a href="https://$1" target="_blank">$1</a>');
+function waBurbuja(t,yo){const d=document.createElement('div');d.className='wa-m'+(yo?' yo':'');d.innerHTML=waEsc(t);$('waMsgs').appendChild(d);$('waMsgs').scrollTop=1e9;return d}
+async function waEnviar(t){if(!t.trim())return;waBurbuja(t,true);const b=waBurbuja('escribiendo…');
+  try{const r=await fetch('/api/mensaje?texto='+encodeURIComponent(t));const j=await r.json();b.innerHTML=waEsc(j.respuesta);$('waMsgs').scrollTop=1e9;
+    if(/publico|publicar/i.test(t))cargarMaquinas();}catch(e){b.textContent='No pude responder ahora.'}}
+let waIni=false;
+$('waBtn').onclick=()=>{$('wa').classList.toggle('abierto');if(!waIni){waIni=true;waEnviar('hola').then(()=>{const u=$('waMsgs').firstChild;if(u)u.remove()})}};
+$('waX').onclick=()=>$('wa').classList.remove('abierto');
+$('waF').onsubmit=e=>{e.preventDefault();waEnviar($('waT').value);$('waT').value=''};
+document.querySelectorAll('#waSug button').forEach(b=>b.onclick=()=>waEnviar(b.textContent));
 $('analizar').onclick=analizar;
 analizar();
 </script>

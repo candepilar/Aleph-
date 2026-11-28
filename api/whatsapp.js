@@ -3,8 +3,7 @@
 //   Activar "incomingMessageReceived"
 // Variables de entorno en Vercel: GREEN_API_URL (ej. https://7103.api.greenapi.com),
 //   GREEN_ID_INSTANCE, GREEN_API_TOKEN
-import { interpretar } from "../lib/parse.js";
-import { recomendar, textoWhatsApp } from "../lib/motor.js";
+import { responder } from "../lib/bot.js";
 
 const AYUDA =
   "Hola 👋 Soy el asistente de cosecha.\n\n" +
@@ -36,15 +35,9 @@ export default async function handler(req, res) {
   if (!chatId || chatId.endsWith("@g.us")) return res.status(200).send("ignored"); // no responder en grupos
 
   try {
-    const p = interpretar(texto);
-    if (!p.origen) {
-      await enviar(chatId, AYUDA);
-    } else {
-      const r = await recomendar(p);
-      await enviar(chatId, textoWhatsApp(r));
-    }
+    await enviar(chatId, await responder(texto, b.senderData?.sender || chatId));
   } catch (e) {
-    await enviar(chatId, "Uy, no pude consultar el clima ahora. Probá de nuevo en un minuto.");
+    await enviar(chatId, "Uy, no pude consultar los datos ahora. Probá de nuevo en un minuto.");
   }
   res.status(200).send("ok");
 }
