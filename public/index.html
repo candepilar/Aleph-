@@ -304,17 +304,20 @@
 
   </div>
   <div class="vista activa" id="v-maquinaria">
-    <h1 class="titulo">La máquina que necesitás, a pocos kilómetros.</h1>
-    <p class="bajada">Contratistas y productores publican su maquinaria libre. Vos la encontrás por cercanía y fecha, la reservás y cerrás por WhatsApp. Como Hello Tractor, pensado para la zona núcleo.</p>
+    <h1 class="titulo">Lo que necesitás para la cosecha, a pocos kilómetros.</h1>
+    <p class="bajada">Alquilá, comprá o vendé maquinaria, insumos y servicios. Contratistas, productores y proveedores publican lo que tienen; vos lo encontrás por cercanía, lo reservás o consultás, y cerrás por WhatsApp.</p>
+    <div class="chips" id="mOps" style="margin-bottom:10px">
+      <button class="chip activa" data-o="Alquiler">Alquilar</button><button class="chip" data-o="Venta">Comprar</button>
+    </div>
     <div class="chips" id="mChips">
       <button class="chip activa" data-t="">Todas</button><button class="chip" data-t="Cosechadora">Cosechadora</button><button class="chip" data-t="Tolva / camión">Camión</button>
-      <button class="chip" data-t="Embolsadora">Embolsadora</button><button class="chip" data-t="Pulverizadora">Pulverizadora</button><button class="chip" data-t="Dron">Dron</button><button class="chip" data-t="Sembradora">Sembradora</button>
+      <button class="chip" data-t="Embolsadora">Embolsadora</button><button class="chip" data-t="Pulverizadora">Pulverizadora</button><button class="chip" data-t="Dron">Dron</button><button class="chip" data-t="Sembradora">Sembradora</button><button class="chip" data-t="Insumo">Insumos</button><button class="chip" data-t="Servicio">Servicios</button>
     </div>
     <div class="filtros">
       <div><label>Cerca de</label><div class="fv" id="mLoc">Casilda</div></div>
       <div><label>Fecha</label><input id="mFecha" type="date"></div>
       <div><label>Hectáreas</label><input id="mHa" type="number" min="1" value="200"></div>
-      <div class="fpub"><button class="btn2" id="irPublicar">+ Publicar mi máquina</button></div>
+      <div class="fpub"><button class="btn2" id="irPublicar">+ Publicar</button></div>
     </div>
     <div class="resumenM" id="mResumen"></div>
     <div class="vivo" id="mVivo"><span class="pulso"></span><span id="mVivoTxt">En vivo</span></div>
@@ -323,10 +326,11 @@
       <div id="mapaMaq"></div>
     </div>
     <section class="bloque" id="publicarBox">
-      <h3>Publicá tu máquina libre</h3>
+      <h3>Publicá lo que tenés</h3>
       <p class="sub">Aparece al instante para todos los productores de la zona. Las consultas te llegan a tu WhatsApp.</p>
       <div class="alta">
-        <div><label>Máquina</label><select id="aTipo"><option>Cosechadora</option><option>Sembradora</option><option>Pulverizadora</option><option>Tolva / camión</option><option>Embolsadora</option><option>Dron</option></select></div>
+        <div><label>Quiero</label><select id="aOp"><option value="Alquiler">Ofrecer en alquiler</option><option value="Venta">Vender</option></select></div>
+        <div><label>Qué es</label><select id="aTipo"><option>Cosechadora</option><option>Sembradora</option><option>Pulverizadora</option><option>Tolva / camión</option><option>Embolsadora</option><option>Dron</option><option>Insumo</option><option>Servicio</option></select></div>
         <div><label>Localidad</label><select id="aLoc"></select></div>
         <div><label>Nombre o empresa</label><input id="aNombre" maxlength="60" placeholder="Ej: Servicios Rossi"></div>
         <div><label>WhatsApp de contacto</label><input id="aContacto" maxlength="40" placeholder="Ej: 3415551234"></div>
@@ -556,8 +560,9 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const RSV='https://kwfatuawwvsjhnyqnkjl.supabase.co/rest/v1/reservas';
 $('mFecha').value=new Date(Date.now()-3*3600e3+864e5).toISOString().slice(0,10);
 let maqCache=[];
-const INI={'Cosechadora':'COS','Sembradora':'SEM','Pulverizadora':'PUL','Tolva / camión':'CAM','Embolsadora':'EMB','Dron':'DRN'};
-let tipoSel='';
+const INI={'Insumo':'INS','Servicio':'SRV','Cosechadora':'COS','Sembradora':'SEM','Pulverizadora':'PUL','Tolva / camión':'CAM','Embolsadora':'EMB','Dron':'DRN'};
+let tipoSel='', opSel='Alquiler';
+document.querySelectorAll('#mOps .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#mOps .chip').forEach(x=>x.classList.toggle('activa',x===c));opSel=c.dataset.o;cargarMaquinas()});
 document.querySelectorAll('#mChips .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#mChips .chip').forEach(x=>x.classList.toggle('activa',x===c));tipoSel=c.dataset.t;cargarMaquinas()});
 $('irPublicar').onclick=()=>$('publicarBox').scrollIntoView({behavior:'smooth'});
 async function cargarMaquinas(silencioso){
@@ -566,7 +571,7 @@ async function cargarMaquinas(silencioso){
   let lista=[], tomadas=new Set();
   try{
     const [r1,r2]=await Promise.all([
-      fetch(SB+'?select=*&order=creado.desc&limit=300'+(tipoSel?'&tipo=eq.'+encodeURIComponent(tipoSel):''),{headers:SBH}),
+      fetch(SB+'?select=*&order=creado.desc&limit=300&operacion=eq.'+opSel+(tipoSel?'&tipo=eq.'+encodeURIComponent(tipoSel):''),{headers:SBH}),
       fetch(RSV+'?select=maquina_id&fecha=eq.'+dia,{headers:SBH})]);
     lista=await r1.json(); if(!Array.isArray(lista))lista=[];
     const rs=await r2.json(); if(Array.isArray(rs)) rs.forEach(x=>tomadas.add(x.maquina_id));
@@ -578,7 +583,7 @@ async function cargarMaquinas(silencioso){
   maqCache=lista;
   const libres=lista.filter(m=>m.estado==='libre'), cerca=libres.length?Math.min(...libres.map(m=>m.km)):null;
   $('mResumen').innerHTML=`<div><div class="t">Publicadas en la zona</div><div class="v num">${lista.length}</div></div>
-    <div><div class="t">Libres el ${fecha(dia)}</div><div class="v num" style="color:${libres.length?HEX.ok:'inherit'}">${libres.length}</div></div>
+    <div><div class="t">${opSel==='Venta'?'En venta':'Libres el '+fecha(dia)}</div><div class="v num" style="color:${libres.length?HEX.ok:'inherit'}">${libres.length}</div></div>
     <div><div class="t">La más cercana</div><div class="v num">${cerca!=null?cerca+' km':'—'}</div></div>`;
   $('mVivoTxt').textContent=`En vivo · actualizado ${new Date(Date.now()-3*3600e3).toISOString().slice(11,19)}`;
   capaMaq.clearLayers();
@@ -588,7 +593,7 @@ async function cargarMaquinas(silencioso){
   if(!silencioso){ if(lista.length) mapaMaq.fitBounds([base,...lista.slice(0,10).map(m=>[m.lat,m.lon])],{padding:[40,40],maxZoom:10}); else mapaMaq.setView(base,9); }
   const total=m=>{const v=String(m.precio||'').match(/u\$s\s*([\d.,]+)\s*\/\s*ha/i);return v&&ha?`≈ u$s ${fmt(Math.round(parseFloat(v[1].replace(',','.'))*ha))} por ${fmt(ha)} ha`:''};
   $('mLista').innerHTML = lista.length ? lista.slice(0,12).map((m,i)=>{
-    const est = m.estado==='libre'?`<span class="tag libre">Libre el ${fecha(dia)}</span>`
+    const est = opSel==='Venta'?`<span class="tag libre">En venta</span>` : m.estado==='libre'?`<span class="tag libre">Libre el ${fecha(dia)}</span>`
       : m.estado==='reservada'?`<span class="tag">Reservada el ${fecha(dia)}</span>`:`<span class="tag">Libre desde el ${fecha(m.disponible_desde)}</span>`;
     return `<div class="mc ${m.estado!=='libre'?'ocupada':''}" data-i="${i}">
       <div class="ic">${INI[m.tipo]||'MAQ'}</div>
@@ -596,7 +601,7 @@ async function cargarMaquinas(silencioso){
         ${m.detalle?`<div class="d">${esc(m.detalle)}</div>`:''}
         <div class="meta"><span>${esc(m.localidad)} · a ${m.km} km</span>${est}${m.es_demo?'<span class="tag">Ejemplo</span>':''}</div></div>
       <div class="der"><div class="precio">${m.precio?esc(m.precio):'A convenir'}</div><div class="d">${total(m)}</div>
-        ${m.estado==='libre'?`<button data-i="${i}">Reservar</button>`:''}</div></div>`}).join('')
+        ${opSel==='Venta'?(String(m.contacto||'').replace(/\D/g,'').length>=8?`<a class="btn" href="https://wa.me/${String(m.contacto).replace(/\D/g,'')}?text=${encodeURIComponent('Hola, vi en Cosecha Ruta tu publicación: '+m.tipo+(m.detalle?' · '+m.detalle:'')+'. ¿Sigue disponible?')}" target="_blank" rel="noopener">Consultar</a>`:`<span class="tag">En venta</span>`):(m.estado==='libre'?`<button data-i="${i}">Reservar</button>`:'')}</div></div>`}).join('')
     : `<div class="vacio">Todavía no hay ${tipoSel?esc(tipoSel.toLowerCase())+'s':'máquinas'} publicadas cerca de ${esc(loc)}. Publicá la primera.</div>`;
   $('mLista').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>reservar(maqCache[+b.dataset.i],b));
 }
@@ -616,7 +621,7 @@ $('mFecha').onchange=()=>cargarMaquinas();
 $('mHa').onchange=()=>cargarMaquinas(true);
 $('publicar').onclick=async()=>{
   const loc=$('aLoc').value, [lat,lon]=COORD[loc];
-  const fila={tipo:$('aTipo').value,localidad:loc,lat:lat+(Math.random()-.5)*.03,lon:lon+(Math.random()-.5)*.03,
+  const fila={operacion:$('aOp').value,tipo:$('aTipo').value,localidad:loc,lat:lat+(Math.random()-.5)*.03,lon:lon+(Math.random()-.5)*.03,
     nombre:$('aNombre').value.trim()||null,detalle:$('aDetalle').value.trim()||null,contacto:$('aContacto').value.trim()||null,precio:$('aPrecio').value.trim()||null,disponible_desde:$('aDesde').value||null};
   $('publicar').disabled=true;$('aNota').textContent='Publicando…';
   try{const r=await fetch(SB,{method:'POST',headers:{...SBH,Prefer:'return=minimal'},body:JSON.stringify(fila)});if(!r.ok)throw new Error(await r.text());
