@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cosecha Ruta · ¿Llegás a tu cupo?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
   :root{--bg:#fbfaf7;--ink:#171614;--muted:#77746d;--line:#e8e5de;--ok:#2f5d3a;--warn:#a8641b;--bad:#a63d2a}
@@ -110,6 +110,57 @@
     .datos{grid-template-columns:1fr 1fr}.dato:nth-child(3){padding-left:0;border-left:0}.dato:nth-child(n+3){border-top:1px solid var(--line)}
     .caso{grid-template-columns:1fr}
   }
+
+  /* ======== Estilo Vercel / Geist ======== */
+  :root{--bg:#ffffff;--ink:#0a0a0a;--muted:#666666;--line:#eaeaea;--soft:#fafafa;--ok:#0a7a3e;--warn:#b25e00;--bad:#d1242f}
+  html,body{font-family:Geist,Inter,system-ui,sans-serif;background:#fff;letter-spacing:-.005em}
+  .wrap{max-width:1040px}
+  nav{padding:0;height:64px;border-bottom:1px solid var(--line);margin:0 -24px;padding:0 24px}
+  .marca{font-family:Geist,sans-serif;font-weight:600;font-size:16px;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+  .marca::before{content:"";width:18px;height:18px;background:var(--ink);clip-path:polygon(50% 0,100% 100%,0 100%)}
+  nav span#actualizado{font-family:"Geist Mono",monospace;font-size:12px}
+  .tabs{margin:0 -24px 0;padding:0 24px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.85);backdrop-filter:saturate(180%) blur(8px)}
+  .tabs button{font-size:14px;color:var(--muted);padding:14px 2px;margin-right:24px}
+  .tabs button.activa{color:var(--ink);border-bottom:2px solid var(--ink)}
+  .vista>h1.titulo,.vista .titulo{font-family:Geist,sans-serif;font-weight:600;font-size:56px;letter-spacing:-.045em;line-height:1.02;margin:72px 0 16px}
+  .bajada{font-size:18px;color:var(--muted);max-width:620px;line-height:1.55;margin-bottom:40px}
+  .vista{position:relative}
+  .vista::before{content:"";position:absolute;left:-24px;right:-24px;top:0;height:360px;z-index:-1;
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;
+    -webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.55),transparent);mask-image:linear-gradient(to bottom,rgba(0,0,0,.55),transparent)}
+  .pasos{border:1px solid var(--line);border-radius:8px;background:#fff;margin-bottom:40px}
+  .pasos li{padding:16px 18px;border-left:1px solid var(--line)}
+  .pasos li:first-child{border-left:0}
+  .pasos li::before{font-family:"Geist Mono",monospace;color:var(--muted);font-weight:500}
+  .frase{font-size:22px;line-height:2.2;letter-spacing:-.02em;border:1px solid var(--line);border-radius:12px;padding:22px 26px;background:#fff}
+  .frase select,.frase input{font-weight:600;border-bottom:1.5px dashed #999}
+  .frase select:hover,.frase input:hover{border-bottom-color:var(--ink)}
+  button{border-radius:6px;font-weight:500;font-size:14px;padding:11px 18px;background:var(--ink)}
+  .btn2{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn2:hover{background:var(--soft);color:var(--ink)}
+  .acciones small{font-size:13px}
+  .respuesta{margin-top:48px;padding:28px;border:1px solid var(--line);border-radius:12px;background:#fff}
+  .estado{font-family:"Geist Mono",monospace;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .respuesta h2{font-family:Geist,sans-serif;font-weight:600;font-size:36px;letter-spacing:-.04em;margin:14px 0 10px}
+  .datos{border:1px solid var(--line);border-radius:8px;margin-top:28px}
+  .dato{padding:18px 20px}.dato+.dato{padding-left:20px}
+  .dato .t,.comparar .t{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .dato .v{font-size:22px;font-weight:600;letter-spacing:-.03em}
+  #mapa,#mapaDron,#mapaMaq{filter:none;border-radius:8px}
+  section.bloque{border:1px solid var(--line);border-radius:12px;padding:24px 26px;margin-top:20px;background:#fff}
+  section.bloque h3{font-size:15px;font-weight:600;letter-spacing:-.01em}
+  .comparar{border:1px solid var(--line);border-radius:8px}
+  .comparar>div{padding:18px 20px}
+  .maq{padding:16px 0}
+  .maq a{border-radius:6px;border-color:var(--line)}
+  .maq a:hover{background:var(--ink);border-color:var(--ink)}
+  .alta input,.alta select{border-radius:6px}
+  .wa-btn{background:var(--ink);border-radius:999px}
+  .wa{border-radius:12px}
+  .wa-m.yo{background:#e9f5ee}
+  footer{font-size:12px;border-top:1px solid var(--line)}
+  .leaflet-tooltip{font-family:Geist,sans-serif;font-size:12px;border:1px solid var(--line);box-shadow:none;border-radius:6px}
+  @media(max-width:720px){.vista .titulo,.vista>h1.titulo{font-size:38px;margin-top:40px}.frase{font-size:18px;padding:16px}.respuesta{padding:18px}.pasos li{border-left:0;border-top:1px solid var(--line)}.pasos li:first-child{border-top:0}}
 </style>
 </head>
 <body>
@@ -256,7 +307,7 @@ DESTINOS.forEach(([v,n])=>$('destino').add(new Option(n,v)));
 for(let h=0;h<24;h++)$('desde').add(new Option(String(h).padStart(2,'0')+':00',h));
 $('desde').value='6';
 // el select se ajusta al ancho del texto elegido
-function ajustar(s){const m=document.createElement('span');m.style.cssText='position:absolute;visibility:hidden;font:500 20px Inter';m.textContent=s.options[s.selectedIndex].text;document.body.appendChild(m);s.style.width=(m.offsetWidth+12)+'px';m.remove()}
+function ajustar(s){const m=document.createElement('span');m.style.cssText='position:absolute;visibility:hidden;font:600 22px Geist';m.textContent=s.options[s.selectedIndex].text;document.body.appendChild(m);s.style.width=(m.offsetWidth+12)+'px';m.remove()}
 document.querySelectorAll('#v-puerto .frase select').forEach(s=>{ajustar(s);s.addEventListener('change',()=>{ajustar(s);analizar()})});
 setTimeout(()=>{const t=document.getElementById('mTipo');ajustar(t);t.addEventListener('change',()=>ajustar(t))},0);
 $('camiones').addEventListener('change',analizar);
@@ -264,12 +315,12 @@ $('camiones').addEventListener('change',analizar);
 const fmt=n=>Number(n).toLocaleString('es-AR');
 const millones=v=>'$'+(v/1e6).toLocaleString('es-AR',{maximumFractionDigits:1})+' M';
 const fecha=iso=>{const [y,m,d]=iso.slice(0,10).split('-');return `${+d}/${+m}`};
-const HEX={ok:'#2f5d3a',warn:'#a8641b',bad:'#a63d2a'};
+const HEX={ok:'#0a7a3e',warn:'#b25e00',bad:'#d1242f'};
 const COLOR={transitable:HEX.ok,'con precaución':HEX.warn,intransitable:HEX.bad};
 const RIESGO={bajo:HEX.ok,medio:HEX.warn,alto:HEX.bad};
 
 const mapa=L.map('mapa',{scrollWheelZoom:false,attributionControl:true}).setView([-33,-61],8);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapa);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(mapa);
 const capa=L.layerGroup().addTo(mapa);
 const fechaSat=new Date(Date.now()-2*864e5).toISOString().slice(0,10);
 const sat=L.tileLayer(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/SMAP_L3_Passive_Enhanced_Day_Soil_Moisture/default/${fechaSat}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`,{maxNativeZoom:6,maxZoom:19,opacity:.55,attribution:'NASA GIBS'});
@@ -278,9 +329,9 @@ $('sat').onchange=e=>e.target.checked?sat.addTo(mapa):mapa.removeLayer(sat);
 function barras(serie,{alto=100,resaltar=-1,futuroDesde=99}={}){
   const w=Math.max(300,serie.length*48), max=Math.max(10,...serie.map(x=>x.mm)), bw=w/serie.length;
   return `<svg viewBox="0 0 ${w} ${alto+34}" width="100%" height="${alto+34}" preserveAspectRatio="none">
-    ${serie.map((x,i)=>{const h=Math.max(1.5,x.mm/max*alto), c=i===resaltar?HEX.bad:i>=futuroDesde?'#c9d6df':'#5b7f99';
+    ${serie.map((x,i)=>{const h=Math.max(1.5,x.mm/max*alto), c=i===resaltar?HEX.bad:i>=futuroDesde?'#d4d4d4':'#0a0a0a';
       return `<rect x="${i*bw+bw*.28}" y="${alto-h+12}" width="${bw*.44}" height="${h}" rx="1.5" fill="${c}"/>
-      <text x="${i*bw+bw/2}" y="${alto-h+6}" font-size="11" text-anchor="middle" fill="#171614">${x.mm?x.mm:''}</text>
+      <text x="${i*bw+bw/2}" y="${alto-h+6}" font-size="11" text-anchor="middle" fill="#0a0a0a">${x.mm?x.mm:''}</text>
       <text x="${i*bw+bw/2}" y="${alto+28}" font-size="11" text-anchor="middle" fill="#77746d">${x.etiqueta||fecha(x.fecha)}</text>`}).join('')}
     <line x1="0" x2="${w}" y1="${alto+12}" y2="${alto+12}" stroke="#e8e5de"/></svg>`;
 }
@@ -347,7 +398,7 @@ const COORD={"Casilda":[-33.044,-61.168],"Marcos Juárez":[-32.697,-62.106],"Ven
 ["Rosario","Casilda","Venado Tuerto","Marcos Juárez","Cañada de Gómez","Firmat","Pergamino"].forEach(n=>$('hub').add(new Option(n,n)));
 const ZIP={vel:101,carga:1.75,radio:80}; // km/h, kg, km (160 km ida y vuelta)
 const mapaDron=L.map('mapaDron',{scrollWheelZoom:false}).setView([-33,-61],8);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapaDron);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(mapaDron);
 const capaDron=L.layerGroup().addTo(mapaDron);
 function kmEntre(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);return 2*R*Math.asin(Math.sqrt(Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2))}
 let vientoAhora=null, animando=null;
@@ -402,7 +453,7 @@ const SBH={apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/js
 Object.keys(COORD).forEach(n=>$('aLoc').add(new Option(n,n)));
 $('aDesde').value=hoyAR().toISOString().slice(0,10);
 const mapaMaq=L.map('mapaMaq',{scrollWheelZoom:false}).setView([-33,-61],8);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapaMaq);
+L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(mapaMaq);
 const capaMaq=L.layerGroup().addTo(mapaMaq);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function cargarMaquinas(){
