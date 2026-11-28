@@ -151,7 +151,8 @@
   .dato{padding:18px 20px}.dato+.dato{padding-left:20px}
   .dato .t,.comparar .t{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
   .dato .v{font-size:22px;font-weight:600;letter-spacing:-.03em}
-  #mapa,#mapaDron,#mapaMaq{filter:none;border-radius:8px}
+  #mapa,#mapaDron,#mapaMaq{border-radius:8px}
+  #mapa .leaflet-tile-pane,#mapaDron .leaflet-tile-pane,#mapaMaq .leaflet-tile-pane{filter:grayscale(1) contrast(.9) brightness(1.06)}
   section.bloque{border:1px solid var(--line);border-radius:12px;padding:24px 26px;margin-top:20px;background:#fff}
   section.bloque h3{font-size:15px;font-weight:600;letter-spacing:-.01em}
   .comparar{border:1px solid var(--line);border-radius:8px}
@@ -338,7 +339,7 @@ const COLOR={transitable:HEX.ok,'con precaución':HEX.warn,intransitable:HEX.bad
 const RIESGO={bajo:HEX.ok,medio:HEX.warn,alto:HEX.bad};
 
 const mapa=L.map('mapa',{scrollWheelZoom:false,attributionControl:true}).setView([-33,-61],8);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(mapa);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapa);
 const capa=L.layerGroup().addTo(mapa);
 const fechaSat=new Date(Date.now()-2*864e5).toISOString().slice(0,10);
 const sat=L.tileLayer(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/SMAP_L3_Passive_Enhanced_Day_Soil_Moisture/default/${fechaSat}/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png`,{maxNativeZoom:6,maxZoom:19,opacity:.55,attribution:'NASA GIBS'});
@@ -416,7 +417,7 @@ const COORD={"Casilda":[-33.044,-61.168],"Marcos Juárez":[-32.697,-62.106],"Ven
 ["Rosario","Casilda","Venado Tuerto","Marcos Juárez","Cañada de Gómez","Firmat","Pergamino"].forEach(n=>$('hub').add(new Option(n,n)));
 const ZIP={vel:101,carga:1.75,radio:80}; // km/h, kg, km (160 km ida y vuelta)
 const mapaDron=L.map('mapaDron',{scrollWheelZoom:false}).setView([-33,-61],8);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(mapaDron);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapaDron);
 const capaDron=L.layerGroup().addTo(mapaDron);
 function kmEntre(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);return 2*R*Math.asin(Math.sqrt(Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2))}
 let vientoAhora=null, animando=null;
@@ -471,7 +472,7 @@ const SBH={apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/js
 Object.keys(COORD).forEach(n=>$('aLoc').add(new Option(n,n)));
 $('aDesde').value=hoyAR().toISOString().slice(0,10);
 const mapaMaq=L.map('mapaMaq',{scrollWheelZoom:false}).setView([-33,-61],8);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(mapaMaq);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapaMaq);
 const capaMaq=L.layerGroup().addTo(mapaMaq);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const RSV='https://kwfatuawwvsjhnyqnkjl.supabase.co/rest/v1/reservas';
