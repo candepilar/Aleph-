@@ -3,138 +3,157 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cosecha Ruta — Llegá a tu cupo</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<title>Cosecha Ruta — Todo para tu cosecha</title>
 <style>
-  :root{
-    --tierra:#3b2f22; --paja:#efe6d2; --papel:#f7f3ea; --soja:#5b6b2f; --linea:#d9ceb6;
-    --rojo:#b23a2a; --amarillo:#c99a1e; --verde:#4f7a35; --wa:#e7f6d9;
-  }
+  :root{--tierra:#3b2f22;--papel:#f7f3ea;--linea:#d9ceb6;--soja:#5b6b2f;--rojo:#b23a2a;--paja:#efe6d2}
   *{box-sizing:border-box}
   body{margin:0;font-family:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;background:var(--papel);color:var(--tierra)}
-  header{padding:22px 28px 14px;border-bottom:1px solid var(--linea);display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
-  header h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:28px;letter-spacing:-.3px}
-  header p{margin:0;font-size:14px;opacity:.75}
-  main{display:grid;grid-template-columns:380px 1fr;height:calc(100vh - 108px)}
-  @media(max-width:860px){main{grid-template-columns:1fr;height:auto}#mapa{height:420px}}
-  .chat{display:flex;flex-direction:column;border-right:1px solid var(--linea);background:#fbf9f4}
-  .chat-top{padding:12px 16px;border-bottom:1px solid var(--linea);font-size:13px;display:flex;align-items:center;gap:10px}
-  .dot{width:9px;height:9px;border-radius:50%;background:var(--verde)}
-  #mensajes{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
-  .msg{max-width:88%;padding:9px 12px;border-radius:10px;font-size:14px;line-height:1.42;white-space:pre-wrap}
-  .yo{align-self:flex-end;background:var(--wa);border-bottom-right-radius:3px}
-  .bot{align-self:flex-start;background:#fff;border:1px solid var(--linea);border-bottom-left-radius:3px}
-  .reservar{align-self:flex-start;font:inherit;font-size:13px;border:0;background:#5b6b2f;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer}
-  .ejemplos{padding:8px 12px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--linea)}
-  .ejemplos button{font:inherit;font-size:12px;border:1px solid var(--linea);background:#fff;border-radius:14px;padding:5px 10px;cursor:pointer;color:var(--tierra)}
-  .ejemplos button:hover{border-color:var(--soja)}
-  form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--linea)}
-  input{flex:1;font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--linea);border-radius:8px;background:#fff}
-  form button{font:inherit;border:0;background:var(--soja);color:#fff;padding:0 16px;border-radius:8px;cursor:pointer}
-  .panel{position:relative}
-  #mapa{height:100%;width:100%}
-  .ficha{position:absolute;top:14px;right:14px;z-index:500;background:#fffdf8;border:1px solid var(--linea);border-radius:10px;padding:14px 16px;width:270px;font-size:13px;display:none;box-shadow:0 2px 10px rgba(59,47,34,.08)}
-  .ficha h3{margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;font-size:18px}
-  .fila{display:flex;justify-content:space-between;padding:5px 0;border-top:1px dashed var(--linea)}
-  .fila:first-of-type{border-top:0}
-  .lluvia{display:flex;gap:4px;align-items:flex-end;height:46px;margin-top:8px}
-  .lluvia div{flex:1;background:#8aa6b8;border-radius:2px 2px 0 0;min-height:2px;position:relative}
-  .lluvia div.fut{background:#c5d3dc}
-  .lluvia-eje{display:flex;gap:4px;font-size:10px;opacity:.6}.lluvia-eje span{flex:1;text-align:center}
-  .nota{font-size:11px;opacity:.6;margin-top:8px}
+  header{padding:20px 22px 12px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--linea)}
+  .marca{font-family:Georgia,serif;font-size:22px}
+  .marca small{font-family:inherit;font-size:13px;opacity:.6;margin-left:8px}
+  header a{margin-left:auto;color:var(--soja);font-size:14px}
+  #bcr{padding:8px 22px;font-size:13px;background:var(--paja);border-bottom:1px solid var(--linea);display:none}
+  .wrap{max-width:980px;margin:0 auto;padding:22px}
+  h1{font-family:Georgia,serif;font-weight:normal;font-size:30px;margin:6px 0 4px}
+  .sub{margin:0 0 18px;opacity:.75}
+  .barra{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#fffdf8;border:1px solid var(--linea);border-radius:10px;padding:12px 14px;margin-bottom:18px}
+  .barra label{font-size:13px;opacity:.75}
+  select,input{font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--linea);border-radius:8px;background:#fff;color:var(--tierra)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+  .card{background:#fffdf8;border:1px solid var(--linea);border-radius:12px;padding:16px;cursor:pointer;text-align:left;font:inherit;color:inherit;transition:border-color .15s,transform .15s}
+  .card:hover{border-color:var(--soja);transform:translateY(-1px)}
+  .card .ic{font-size:28px}
+  .card b{display:block;margin:8px 0 4px;font-size:16px}
+  .card span{font-size:13px;opacity:.7}
+  .card.destacada{border-color:var(--soja);background:#f3f5ea}
+  #vista{display:none}
+  .volver{background:none;border:0;color:var(--soja);font:inherit;cursor:pointer;padding:0;margin-bottom:10px}
+  .prov{display:grid;grid-template-columns:1fr auto;gap:6px 14px;align-items:center;background:#fffdf8;border:1px solid var(--linea);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+  .prov .n{font-weight:600}
+  .prov .d{font-size:13px;opacity:.7}
+  .prov .p{text-align:right;font-family:Georgia,serif;font-size:18px}
+  .prov button{grid-column:2;justify-self:end;font:inherit;font-size:13px;border:0;background:var(--soja);color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+  .prov button.ok{background:#e9efe0;color:var(--soja)}
+  .aviso{font-size:12px;opacity:.6;margin-top:10px}
+  .alerta{background:#fbeee0;border:1px solid #e6c9a8;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+  .pedidos{margin-top:22px}
+  .pedidos h3{font-size:14px;margin:0 0 8px}
+  .pedidos li{font-size:13px;margin-bottom:4px}
 </style>
 </head>
 <body>
 <header>
-  <h1>Llegá a tu cupo</h1>
-  <p>El productor manda su cupo del STOP por WhatsApp. Le decimos a qué hora salir del lote y si la lluvia pone en riesgo el viaje.</p>
-  <a href="/terminal.html" target="_blank" style="margin-left:auto;color:#5b6b2f;font-size:14px">Panel de la terminal →</a>
+  <span class="marca">Cosecha Ruta<small>todo para tu cosecha, en un solo lugar</small></span>
+  <a href="/terminal.html">Panel para terminales →</a>
 </header>
-<div id="bcr" style="padding:8px 28px;font-size:13px;background:#efe6d2;border-bottom:1px solid #d9ceb6;display:none"></div>
-<main>
-  <section class="chat">
-    <div class="chat-top"><span class="dot"></span> Asistente de cosecha · WhatsApp</div>
-    <div id="mensajes">
-      <div class="msg bot">Hola 👋 Decime desde dónde salen y a qué terminal van.
-Ej: <i>"Tengo cupo mañana de 6 a 8 en Timbúes, 3 camiones de soja desde Casilda"</i></div>
+<div id="bcr"></div>
+
+<div class="wrap">
+  <section id="inicio">
+    <h1>¿Qué necesitás para tu cosecha?</h1>
+    <p class="sub">Elegí tu localidad y te mostramos lo que hay cerca, con precio y disponibilidad.</p>
+    <div class="barra">
+      <label for="loc">Tu campo está en</label>
+      <select id="loc"></select>
+      <label for="ha">Hectáreas</label>
+      <input id="ha" type="number" value="200" min="1" style="width:90px">
     </div>
-    <div class="ejemplos">
-      <button>3 camiones de soja en Casilda para Timbúes</button>
-      <button>Tengo cupo mañana de 6 a 8 en Timbúes, 3 camiones de soja desde Casilda</button>
-      <button>1 camión de maíz en Venado Tuerto para Arroyo Seco</button>
-      <button data-simular="lluvia" data-msg="Tengo cupo mañana de 6 a 8 en Timbúes, 3 camiones de soja desde Casilda" style="border-color:#b23a2a;color:#b23a2a">🌧️ Mismo cupo, pero llovieron 40 mm</button>
+    <div class="grid">
+      <button class="card" data-s="flete"><div class="ic">🚛</div><b>Camión / flete</b><span>Transportistas libres cerca para llevar el grano</span></button>
+      <button class="card" data-s="cosechadora"><div class="ic">🌾</div><b>Cosechadora</b><span>Contratistas con máquina disponible</span></button>
+      <button class="card" data-s="embolsadora"><div class="ic">🧺</div><b>Embolsadora y silobolsas</b><span>Guardá el grano en el campo si no podés mandarlo</span></button>
+      <button class="card" data-s="dron"><div class="ic">🚁</div><b>Dron de pulverización</b><span>Aplicación rápida aunque el lote esté húmedo</span></button>
+      <a class="card destacada" href="/cupo.html" style="text-decoration:none"><div class="ic">🎫</div><b>¿Llego a mi cupo?</b><span>Camino, lluvia y camiones en el puerto, por WhatsApp</span></a>
     </div>
-    <form id="f"><input id="txt" placeholder="Escribí como en WhatsApp…" autocomplete="off"><button>Enviar</button></form>
+    <div class="pedidos" id="pedidos"></div>
   </section>
-  <section class="panel">
-    <div id="mapa"></div>
-    <div class="ficha" id="ficha"></div>
+
+  <section id="vista">
+    <button class="volver" id="volver">← Volver</button>
+    <div id="alertaLluvia"></div>
+    <h1 id="vTitulo"></h1>
+    <p class="sub" id="vSub"></p>
+    <div id="lista"></div>
+    <p class="aviso">Proveedores y precios de ejemplo para la demo. Aleph Hackathon Rosario, 28/11/2026.</p>
   </section>
-</main>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</div>
+
 <script>
-const mapa = L.map('mapa',{zoomControl:true}).setView([-33.0,-61.2],8);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapa);
-let capa = L.layerGroup().addTo(mapa);
-const COLOR = {transitable:'#4f7a35','con precaución':'#c99a1e',intransitable:'#b23a2a'};
+const LOC = {
+  "Casilda":[-33.044,-61.168],"Marcos Juárez":[-32.697,-62.106],"Venado Tuerto":[-33.746,-61.969],"Cañada de Gómez":[-32.816,-61.395],
+  "Firmat":[-33.459,-61.483],"Arequito":[-33.147,-61.469],"Totoras":[-32.584,-61.168],"Las Rosas":[-32.476,-61.58],
+  "Armstrong":[-32.782,-61.603],"Pergamino":[-33.889,-60.573],"Pujato":[-33.017,-61.043],"Chabás":[-33.246,-61.357],
+  "Carcarañá":[-32.857,-61.153],"Bell Ville":[-32.626,-62.689],"Corral de Bustos":[-33.282,-62.184]
+};
+const NOMBRES = {
+  flete:["Transportes Bianchi","Logística Carrizo","Coop. de Transporte del Sur","Fletes Hnos. Gallo","Transportes La Ruta","Camioneros Unidos"],
+  cosechadora:["Contratista Rossi","Servicios Agrícolas Paz","Cosechas Lombardi","Agro Servicios Ferrero","Hnos. Bustos Contratistas","La Pampeana Servicios"],
+  embolsadora:["Embolsados del Sur","Agro Servicios Ferrero","Silos y Bolsas Martínez","El Ombú Servicios","Granos Guardados SRL","Servicios Rurales Paz"],
+  dron:["Agrodron Rosario","Fumigaciones Zona Núcleo","DronAgro Casilda","Vuelo Agro","Aplicaciones Aéreas Ríos","AgroCielo"]
+};
+const SERV = {
+  flete:{t:"Camión / flete",s:"Transportistas con camión libre cerca de tu campo.",unidad:"por tonelada",precio:(km)=>Math.round(9000+km*180),fmt:v=>"$ "+v.toLocaleString('es-AR'),extra:i=>["Batea 30 t","Tolva 28 t","Batea 30 t","Semirremolque 32 t"][i%4]},
+  cosechadora:{t:"Cosechadora",s:"Contratistas con máquina disponible esta semana.",unidad:"por hectárea",precio:()=>0,fmt:v=>"u$s "+v,extra:i=>["Cabezal sojero 35 pies","Draper 40 pies","Maicero 12 surcos","Cabezal sojero 30 pies"][i%4],usd:[78,72,85,69,90,74]},
+  embolsadora:{t:"Embolsadora y silobolsas",s:"Para guardar el grano en el campo y venderlo cuando convenga.",unidad:"por día + bolsas",precio:()=>0,fmt:v=>"$ "+v.toLocaleString('es-AR'),extra:i=>["Bolsas de 9 pies · 200 t","Bolsas de 10 pies · 250 t","Con extractora","Bolsas de 9 pies · 200 t"][i%4],ars:[180000,165000,210000,150000,195000,175000]},
+  dron:{t:"Dron de pulverización",s:"Entra aunque el lote esté húmedo y la máquina terrestre no pueda.",unidad:"por hectárea",precio:()=>0,fmt:v=>"u$s "+v,extra:i=>["Dron 40 L · 25 ha/h","Dron 30 L · 18 ha/h","Dron 50 L · 30 ha/h"][i%3],usd:[11,9,12,10,13,9.5]}
+};
+const $=id=>document.getElementById(id);
+Object.keys(LOC).forEach(n=>{const o=document.createElement('option');o.textContent=n;$('loc').appendChild(o)});
+const params=new URLSearchParams(location.search);
+if(params.get('loc')&&LOC[params.get('loc')]) $('loc').value=params.get('loc');
 
-const $m = document.getElementById('mensajes');
-function wa(t){ // formato WhatsApp básico
-  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/_([^_\n]+)_/g,'<i>$1</i>');
-}
-function burbuja(texto, quien){
-  const d=document.createElement('div'); d.className='msg '+quien; d.innerHTML=wa(texto);
-  $m.appendChild(d); $m.scrollTop=$m.scrollHeight; return d;
-}
-function dibujar(r){
-  capa.clearLayers();
-  const o=[r.origen.lat,r.origen.lon], d=[r.destino.lat,r.destino.lon];
-  const c = COLOR[r.camino.estado]||'#555';
-  L.polyline([o,d],{color:c,weight:5,opacity:.85,dashArray: r.camino.estado==='transitable'?null:'8 8'}).addTo(capa);
-  L.circleMarker(o,{radius:9,color:c,fillColor:c,fillOpacity:.9}).bindTooltip(r.origen.nombre,{permanent:true,direction:'left'}).addTo(capa);
-  L.circleMarker(d,{radius:9,color:'#3b2f22',fillColor:'#3b2f22',fillOpacity:.9}).bindTooltip(r.destino.nombre+' (terminal)',{permanent:true,direction:'right'}).addTo(capa);
-  mapa.fitBounds([o,d],{padding:[90,90]});
-  const dias=[...r.clima.pasado,{...r.clima.hoy},...r.clima.proximos];
-  const max=Math.max(10,...dias.map(x=>x.mm));
-  const f=document.getElementById('ficha'); f.style.display='block';
-  f.innerHTML=`<h3>${r.origen.nombre} → ${r.destino.nombre}</h3>
-    <div class="fila"><span>Camino de tierra</span><b style="color:${c}">${r.camino.estado}</b></div>
-    <div class="fila"><span>Lluvia reciente</span><b>${r.camino.mmRecientes} mm</b></div>
-    <div class="fila"><span>Viaje</span><b>${r.kmRuta} km · ${r.horasViaje} h</b></div>
-    ${r.planCupo?`<div class="fila"><span>Cupo STOP</span><b>${r.planCupo.dia} ${r.planCupo.franja}</b></div>
-    <div class="fila"><span>Salir del lote</span><b>${r.planCupo.diaSalida} ${r.planCupo.salida}</b></div>
-    <div class="fila"><span>Riesgo de perder el cupo</span><b style="color:${{alto:'#b23a2a',medio:'#c99a1e',bajo:'#4f7a35'}[r.planCupo.riesgo]}">${r.planCupo.riesgo}</b></div>`
-    :`<div class="fila"><span>Mejor salida</span><b>${r.mejor? r.mejor.dia+' '+r.mejor.hora : 'esperar'}</b></div>
-    <div class="fila"><span>Espera en terminal</span><b>${r.mejor? r.mejor.espera+' h':'—'}</b></div>`}
-    <div class="lluvia">${dias.map((x,i)=>`<div class="${i>3?'fut':''}" style="height:${Math.max(2,x.mm/max*46)}px" title="${x.fecha}: ${x.mm} mm"></div>`).join('')}</div>
-    <div class="lluvia-eje">${dias.map((x,i)=>`<span>${i===3?'hoy':x.fecha.slice(8)}</span>`).join('')}</div>
-    <div class="nota">${r.clima.simulado?'⚠️ Escenario simulado (40 mm ayer).':'Lluvia: Open-Meteo (real).'} Espera en terminal: estimación.</div>`;
-}
-function guardarCupo(j){
-  if(!j.planCupo) return;
-  let t=[];try{t=JSON.parse(localStorage.getItem('cupos')||'[]')}catch(e){}
-  t.push({franja:j.planCupo.franja,dia:j.planCupo.dia,origen:j.origen.nombre,destino:j.destino.nombre,
-    carga:`${j.camiones} ${j.camiones>1?'camiones':'camión'}${j.grano?' de '+j.grano:''}`,riesgo:j.planCupo.riesgo,motivo:j.planCupo.motivo});
-  try{localStorage.setItem('cupos',JSON.stringify(t))}catch(e){}
-}
-async function enviar(texto, simular){
-  if(!texto.trim())return;
-  burbuja(texto,'yo');
-  const b=burbuja('Consultando lluvia y caminos…','bot');
-  try{
-    const r=await fetch('/api/consulta?mensaje='+encodeURIComponent(texto)+(simular?'&simular='+simular:''));
-    const j=await r.json();
-    if(!r.ok){ b.innerHTML=wa(j.error||'No entendí el mensaje.'); return; }
-    b.innerHTML=wa(j.texto); dibujar(j);
-    guardarCupo(j);
-  }catch(e){ b.textContent='No pude consultar ahora. Probá de nuevo.'; }
-}
-document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const t=document.getElementById('txt');enviar(t.value);t.value='';});
-document.querySelectorAll('.ejemplos button').forEach(btn=>btn.addEventListener('click',()=>btn.dataset.simular ? enviar(btn.dataset.msg, btn.dataset.simular) : enviar(btn.textContent)));
+function km(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);
+  return 2*R*Math.asin(Math.sqrt(Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2))}
+function hash(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
 
-fetch('/api/camiones').then(r=>r.json()).then(d=>{const e=document.getElementById('bcr');if(!d||!d.total)return;
-  e.innerHTML=`🚛 <b>${d.total.toLocaleString('es-AR')} camiones</b> en las playas de los puertos del Gran Rosario a las 7 h del ${d.fecha} · <b>${d.varSemana>=0?'+':''}${d.varSemana}%</b> que la semana pasada · soja ${d.granos.soja.toLocaleString('es-AR')}, maíz ${d.granos.maiz.toLocaleString('es-AR')}, trigo ${d.granos.trigo.toLocaleString('es-AR')} <span style="opacity:.6">· Fuente: Bolsa de Comercio de Rosario${d.enVivo?'':' (último dato guardado)'}</span>`;e.style.display='block';}).catch(()=>{});
+function proveedores(servicio, loc){
+  const base=LOC[loc];
+  const cerca=Object.entries(LOC).sort((a,b)=>km(base,a[1])-km(base,b[1])).slice(0,5);
+  const nombres=NOMBRES[servicio], off=hash(loc)%nombres.length;
+  return cerca.map(([pueblo,coord],i)=>{
+    const h=hash(servicio+loc+i);
+    return {nombre:nombres[(off+i)%nombres.length],pueblo,dist:Math.max(3,Math.round(km(base,coord)*1.2)+(h%6)),
+      dias:i===0?0:h%3,extra:SERV[servicio].extra(i),i};
+  }).sort((a,b)=>a.dist-b.dist);
+}
+function precio(servicio,p){
+  const S=SERV[servicio];
+  if(servicio==='flete') return S.precio(Math.round(km(LOC[$('loc').value],[-32.667,-60.79])*1.25));
+  if(S.usd) return S.usd[p.i%S.usd.length];
+  return S.ars[p.i%S.ars.length];
+}
+function abrir(servicio){
+  const loc=$('loc').value, ha=+$('ha').value||1, S=SERV[servicio];
+  $('inicio').style.display='none'; $('vista').style.display='block';
+  $('vTitulo').textContent=`${S.t} cerca de ${loc}`; $('vSub').textContent=S.s;
+  $('alertaLluvia').innerHTML = params.get('motivo')==='lluvia' && servicio==='embolsadora'
+    ? `<div class="alerta">🌧️ <b>Tu cupo está en riesgo por la lluvia.</b> En vez de perder el día, embolsá el grano en el campo y mandalo cuando se seque el camino.</div>` : '';
+  const ps=proveedores(servicio,loc);
+  $('lista').innerHTML=ps.map(p=>{
+    const v=precio(servicio,p);
+    const total = servicio==='cosechadora'||servicio==='dron' ? `<div class="d" style="text-align:right">≈ u$s ${Math.round(v*ha).toLocaleString('es-AR')} por ${ha} ha</div>` : '<div></div>';
+    return `<div class="prov"><div><div class="n">${p.nombre}</div><div class="d">${p.pueblo} · a ${p.dist} km · ${p.extra}</div><div class="d">${p.dias===0?'Disponible hoy':p.dias===1?'Disponible mañana':'Disponible en '+p.dias+' días'}</div></div>
+      <div><div class="p">${S.fmt(v)}</div><div class="d" style="text-align:right">${S.unidad}</div></div>${total}
+      <button data-n="${p.nombre}" data-v="${S.fmt(v)}">Pedir por WhatsApp</button></div>`}).join('');
+  $('lista').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    b.textContent='✓ Pedido enviado'; b.className='ok'; b.disabled=true;
+    let ped=[];try{ped=JSON.parse(localStorage.getItem('pedidos')||'[]')}catch(e){}
+    ped.unshift({s:S.t,n:b.dataset.n,v:b.dataset.v,loc}); try{localStorage.setItem('pedidos',JSON.stringify(ped.slice(0,6)))}catch(e){}
+  });
+  history.replaceState(null,'',`?servicio=${servicio}&loc=${encodeURIComponent(loc)}${params.get('motivo')?'&motivo='+params.get('motivo'):''}`);
+  window.scrollTo(0,0);
+}
+function mostrarPedidos(){
+  let ped=[];try{ped=JSON.parse(localStorage.getItem('pedidos')||'[]')}catch(e){}
+  $('pedidos').innerHTML=ped.length?`<h3>Tus pedidos</h3><ul>${ped.map(p=>`<li>${p.s}: ${p.n} (${p.v}) · ${p.loc}</li>`).join('')}</ul>`:'';
+}
+document.querySelectorAll('.card[data-s]').forEach(c=>c.onclick=()=>abrir(c.dataset.s));
+$('volver').onclick=()=>{$('vista').style.display='none';$('inicio').style.display='block';history.replaceState(null,'','/');mostrarPedidos()};
+if(params.get('servicio')&&SERV[params.get('servicio')]) abrir(params.get('servicio'));
+mostrarPedidos();
+
+fetch('/api/camiones').then(r=>r.json()).then(d=>{if(!d||!d.total)return;const e=$('bcr');
+  e.innerHTML=`🚛 <b>${d.total.toLocaleString('es-AR')} camiones</b> en las playas de los puertos del Gran Rosario a las 7 h del ${d.fecha} · <b>${d.varSemana>=0?'+':''}${d.varSemana}%</b> que la semana pasada <span style="opacity:.6">· Fuente: Bolsa de Comercio de Rosario${d.enVivo?'':' (último dato guardado)'}</span>`;e.style.display='block';}).catch(()=>{});
 </script>
 </body>
 </html>

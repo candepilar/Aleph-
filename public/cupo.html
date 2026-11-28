@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosecha Ruta — Llegá a tu cupo</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    --tierra:#3b2f22; --paja:#efe6d2; --papel:#f7f3ea; --soja:#5b6b2f; --linea:#d9ceb6;
+    --rojo:#b23a2a; --amarillo:#c99a1e; --verde:#4f7a35; --wa:#e7f6d9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;background:var(--papel);color:var(--tierra)}
+  header{padding:22px 28px 14px;border-bottom:1px solid var(--linea);display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
+  header h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:28px;letter-spacing:-.3px}
+  header p{margin:0;font-size:14px;opacity:.75}
+  main{display:grid;grid-template-columns:380px 1fr;height:calc(100vh - 108px)}
+  @media(max-width:860px){main{grid-template-columns:1fr;height:auto}#mapa{height:420px}}
+  .chat{display:flex;flex-direction:column;border-right:1px solid var(--linea);background:#fbf9f4}
+  .chat-top{padding:12px 16px;border-bottom:1px solid var(--linea);font-size:13px;display:flex;align-items:center;gap:10px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--verde)}
+  #mensajes{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:88%;padding:9px 12px;border-radius:10px;font-size:14px;line-height:1.42;white-space:pre-wrap}
+  .yo{align-self:flex-end;background:var(--wa);border-bottom-right-radius:3px}
+  .bot{align-self:flex-start;background:#fff;border:1px solid var(--linea);border-bottom-left-radius:3px}
+  .reservar{align-self:flex-start;font:inherit;font-size:13px;border:0;background:#5b6b2f;color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer}
+  .ejemplos{padding:8px 12px;display:flex;gap:6px;flex-wrap:wrap;border-top:1px solid var(--linea)}
+  .ejemplos button{font:inherit;font-size:12px;border:1px solid var(--linea);background:#fff;border-radius:14px;padding:5px 10px;cursor:pointer;color:var(--tierra)}
+  .ejemplos button:hover{border-color:var(--soja)}
+  form{display:flex;gap:8px;padding:12px;border-top:1px solid var(--linea)}
+  input{flex:1;font:inherit;font-size:14px;padding:10px 12px;border:1px solid var(--linea);border-radius:8px;background:#fff}
+  form button{font:inherit;border:0;background:var(--soja);color:#fff;padding:0 16px;border-radius:8px;cursor:pointer}
+  .panel{position:relative}
+  #mapa{height:100%;width:100%}
+  .ficha{position:absolute;top:14px;right:14px;z-index:500;background:#fffdf8;border:1px solid var(--linea);border-radius:10px;padding:14px 16px;width:270px;font-size:13px;display:none;box-shadow:0 2px 10px rgba(59,47,34,.08)}
+  .ficha h3{margin:0 0 8px;font-family:Georgia,serif;font-weight:normal;font-size:18px}
+  .fila{display:flex;justify-content:space-between;padding:5px 0;border-top:1px dashed var(--linea)}
+  .fila:first-of-type{border-top:0}
+  .lluvia{display:flex;gap:4px;align-items:flex-end;height:46px;margin-top:8px}
+  .lluvia div{flex:1;background:#8aa6b8;border-radius:2px 2px 0 0;min-height:2px;position:relative}
+  .lluvia div.fut{background:#c5d3dc}
+  .lluvia-eje{display:flex;gap:4px;font-size:10px;opacity:.6}.lluvia-eje span{flex:1;text-align:center}
+  .nota{font-size:11px;opacity:.6;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Llegá a tu cupo</h1>
+  <p>El productor manda su cupo del STOP por WhatsApp. Le decimos a qué hora salir del lote y si la lluvia pone en riesgo el viaje.</p>
+  <a href="/" style="margin-left:auto;color:#5b6b2f;font-size:14px">← Todas las herramientas</a> &nbsp; <a href="/terminal.html" target="_blank" style="color:#5b6b2f;font-size:14px">Panel de la terminal →</a>
+</header>
+<div id="bcr" style="padding:8px 28px;font-size:13px;background:#efe6d2;border-bottom:1px solid #d9ceb6;display:none"></div>
+<main>
+  <section class="chat">
+    <div class="chat-top"><span class="dot"></span> Asistente de cosecha · WhatsApp</div>
+    <div id="mensajes">
+      <div class="msg bot">Hola 👋 Decime desde dónde salen y a qué terminal van.
+Ej: <i>"Tengo cupo mañana de 6 a 8 en Timbúes, 3 camiones de soja desde Casilda"</i></div>
+    </div>
+    <div class="ejemplos">
+      <button>3 camiones de soja en Casilda para Timbúes</button>
+      <button>Tengo cupo mañana de 6 a 8 en Timbúes, 3 camiones de soja desde Casilda</button>
+      <button>1 camión de maíz en Venado Tuerto para Arroyo Seco</button>
+      <button data-simular="lluvia" data-msg="Tengo cupo mañana de 6 a 8 en Timbúes, 3 camiones de soja desde Casilda" style="border-color:#b23a2a;color:#b23a2a">🌧️ Mismo cupo, pero llovieron 40 mm</button>
+    </div>
+    <form id="f"><input id="txt" placeholder="Escribí como en WhatsApp…" autocomplete="off"><button>Enviar</button></form>
+  </section>
+  <section class="panel">
+    <div id="mapa"></div>
+    <div class="ficha" id="ficha"></div>
+  </section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const mapa = L.map('mapa',{zoomControl:true}).setView([-33.0,-61.2],8);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapa);
+let capa = L.layerGroup().addTo(mapa);
+const COLOR = {transitable:'#4f7a35','con precaución':'#c99a1e',intransitable:'#b23a2a'};
+
+const $m = document.getElementById('mensajes');
+function wa(t){ // formato WhatsApp básico
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/\*([^*\n]+)\*/g,'<b>$1</b>').replace(/_([^_\n]+)_/g,'<i>$1</i>');
+}
+function burbuja(texto, quien){
+  const d=document.createElement('div'); d.className='msg '+quien; d.innerHTML=wa(texto);
+  $m.appendChild(d); $m.scrollTop=$m.scrollHeight; return d;
+}
+function dibujar(r){
+  capa.clearLayers();
+  const o=[r.origen.lat,r.origen.lon], d=[r.destino.lat,r.destino.lon];
+  const c = COLOR[r.camino.estado]||'#555';
+  L.polyline([o,d],{color:c,weight:5,opacity:.85,dashArray: r.camino.estado==='transitable'?null:'8 8'}).addTo(capa);
+  L.circleMarker(o,{radius:9,color:c,fillColor:c,fillOpacity:.9}).bindTooltip(r.origen.nombre,{permanent:true,direction:'left'}).addTo(capa);
+  L.circleMarker(d,{radius:9,color:'#3b2f22',fillColor:'#3b2f22',fillOpacity:.9}).bindTooltip(r.destino.nombre+' (terminal)',{permanent:true,direction:'right'}).addTo(capa);
+  mapa.fitBounds([o,d],{padding:[90,90]});
+  const dias=[...r.clima.pasado,{...r.clima.hoy},...r.clima.proximos];
+  const max=Math.max(10,...dias.map(x=>x.mm));
+  const f=document.getElementById('ficha'); f.style.display='block';
+  f.innerHTML=`<h3>${r.origen.nombre} → ${r.destino.nombre}</h3>
+    <div class="fila"><span>Camino de tierra</span><b style="color:${c}">${r.camino.estado}</b></div>
+    <div class="fila"><span>Lluvia reciente</span><b>${r.camino.mmRecientes} mm</b></div>
+    <div class="fila"><span>Viaje</span><b>${r.kmRuta} km · ${r.horasViaje} h</b></div>
+    ${r.planCupo?`<div class="fila"><span>Cupo STOP</span><b>${r.planCupo.dia} ${r.planCupo.franja}</b></div>
+    <div class="fila"><span>Salir del lote</span><b>${r.planCupo.diaSalida} ${r.planCupo.salida}</b></div>
+    <div class="fila"><span>Riesgo de perder el cupo</span><b style="color:${{alto:'#b23a2a',medio:'#c99a1e',bajo:'#4f7a35'}[r.planCupo.riesgo]}">${r.planCupo.riesgo}</b></div>`
+    :`<div class="fila"><span>Mejor salida</span><b>${r.mejor? r.mejor.dia+' '+r.mejor.hora : 'esperar'}</b></div>
+    <div class="fila"><span>Espera en terminal</span><b>${r.mejor? r.mejor.espera+' h':'—'}</b></div>`}
+    <div class="lluvia">${dias.map((x,i)=>`<div class="${i>3?'fut':''}" style="height:${Math.max(2,x.mm/max*46)}px" title="${x.fecha}: ${x.mm} mm"></div>`).join('')}</div>
+    <div class="lluvia-eje">${dias.map((x,i)=>`<span>${i===3?'hoy':x.fecha.slice(8)}</span>`).join('')}</div>
+    <div class="nota">${r.clima.simulado?'⚠️ Escenario simulado (40 mm ayer).':'Lluvia: Open-Meteo (real).'} Espera en terminal: estimación.</div>`;
+}
+function guardarCupo(j){
+  if(!j.planCupo) return;
+  let t=[];try{t=JSON.parse(localStorage.getItem('cupos')||'[]')}catch(e){}
+  t.push({franja:j.planCupo.franja,dia:j.planCupo.dia,origen:j.origen.nombre,destino:j.destino.nombre,
+    carga:`${j.camiones} ${j.camiones>1?'camiones':'camión'}${j.grano?' de '+j.grano:''}`,riesgo:j.planCupo.riesgo,motivo:j.planCupo.motivo});
+  try{localStorage.setItem('cupos',JSON.stringify(t))}catch(e){}
+}
+async function enviar(texto, simular){
+  if(!texto.trim())return;
+  burbuja(texto,'yo');
+  const b=burbuja('Consultando lluvia y caminos…','bot');
+  try{
+    const r=await fetch('/api/consulta?mensaje='+encodeURIComponent(texto)+(simular?'&simular='+simular:''));
+    const j=await r.json();
+    if(!r.ok){ b.innerHTML=wa(j.error||'No entendí el mensaje.'); return; }
+    b.innerHTML=wa(j.texto); dibujar(j);
+    guardarCupo(j);
+    if(j.planCupo && j.planCupo.riesgo==='alto'){
+      const a=document.createElement('a'); a.className='reservar'; a.style.textDecoration='none';
+      a.href=`/?servicio=embolsadora&loc=${encodeURIComponent(j.origen.nombre)}&motivo=lluvia`;
+      a.textContent=`🧺 Alquilar embolsadora y silobolsas cerca de ${j.origen.nombre}`;
+      $m.appendChild(a); $m.scrollTop=$m.scrollHeight;
+    }
+  }catch(e){ b.textContent='No pude consultar ahora. Probá de nuevo.'; }
+}
+document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const t=document.getElementById('txt');enviar(t.value);t.value='';});
+document.querySelectorAll('.ejemplos button').forEach(btn=>btn.addEventListener('click',()=>btn.dataset.simular ? enviar(btn.dataset.msg, btn.dataset.simular) : enviar(btn.textContent)));
+
+fetch('/api/camiones').then(r=>r.json()).then(d=>{const e=document.getElementById('bcr');if(!d||!d.total)return;
+  e.innerHTML=`🚛 <b>${d.total.toLocaleString('es-AR')} camiones</b> en las playas de los puertos del Gran Rosario a las 7 h del ${d.fecha} · <b>${d.varSemana>=0?'+':''}${d.varSemana}%</b> que la semana pasada · soja ${d.granos.soja.toLocaleString('es-AR')}, maíz ${d.granos.maiz.toLocaleString('es-AR')}, trigo ${d.granos.trigo.toLocaleString('es-AR')} <span style="opacity:.6">· Fuente: Bolsa de Comercio de Rosario${d.enVivo?'':' (último dato guardado)'}</span>`;e.style.display='block';}).catch(()=>{});
+</script>
+</body>
+</html>
