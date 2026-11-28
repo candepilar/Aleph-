@@ -15,7 +15,7 @@
   header{padding:22px 28px 14px;border-bottom:1px solid var(--linea);display:flex;align-items:baseline;gap:18px;flex-wrap:wrap}
   header h1{margin:0;font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:28px;letter-spacing:-.3px}
   header p{margin:0;font-size:14px;opacity:.75}
-  main{display:grid;grid-template-columns:380px 1fr;height:calc(100vh - 72px)}
+  main{display:grid;grid-template-columns:380px 1fr;height:calc(100vh - 108px)}
   @media(max-width:860px){main{grid-template-columns:1fr;height:auto}#mapa{height:420px}}
   .chat{display:flex;flex-direction:column;border-right:1px solid var(--linea);background:#fbf9f4}
   .chat-top{padding:12px 16px;border-bottom:1px solid var(--linea);font-size:13px;display:flex;align-items:center;gap:10px}
@@ -50,6 +50,7 @@
   <p>El productor manda su cupo del STOP por WhatsApp. Le decimos a qué hora salir del lote y si la lluvia pone en riesgo el viaje.</p>
   <a href="/terminal.html" target="_blank" style="margin-left:auto;color:#5b6b2f;font-size:14px">Panel de la terminal →</a>
 </header>
+<div id="bcr" style="padding:8px 28px;font-size:13px;background:#efe6d2;border-bottom:1px solid #d9ceb6;display:none"></div>
 <main>
   <section class="chat">
     <div class="chat-top"><span class="dot"></span> Asistente de cosecha · WhatsApp</div>
@@ -131,6 +132,9 @@ async function enviar(texto, simular){
 }
 document.getElementById('f').addEventListener('submit',e=>{e.preventDefault();const t=document.getElementById('txt');enviar(t.value);t.value='';});
 document.querySelectorAll('.ejemplos button').forEach(btn=>btn.addEventListener('click',()=>btn.dataset.simular ? enviar(btn.dataset.msg, btn.dataset.simular) : enviar(btn.textContent)));
+
+fetch('/api/camiones').then(r=>r.json()).then(d=>{const e=document.getElementById('bcr');if(!d||!d.total)return;
+  e.innerHTML=`🚛 <b>${d.total.toLocaleString('es-AR')} camiones</b> en las playas de los puertos del Gran Rosario a las 7 h del ${d.fecha} · <b>${d.varSemana>=0?'+':''}${d.varSemana}%</b> que la semana pasada · soja ${d.granos.soja.toLocaleString('es-AR')}, maíz ${d.granos.maiz.toLocaleString('es-AR')}, trigo ${d.granos.trigo.toLocaleString('es-AR')} <span style="opacity:.6">· Fuente: Bolsa de Comercio de Rosario${d.enVivo?'':' (último dato guardado)'}</span>`;e.style.display='block';}).catch(()=>{});
 </script>
 </body>
 </html>

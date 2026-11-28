@@ -51,6 +51,7 @@
     &nbsp; <a href="/">← Vista del productor</a>
   </div>
 </header>
+<div id="bcr" style="padding:8px 28px;font-size:13px;background:#efe6d2;border-bottom:1px solid #d9ceb6;display:none"></div>
 <div class="wrap">
   <div class="kpis">
     <div class="kpi"><small>Cupos asignados mañana</small><b id="k1">—</b></div>
@@ -130,6 +131,9 @@ document.getElementById('term').addEventListener('change',render);
 window.addEventListener('storage',render);
 setInterval(render,3000);
 render();
+
+fetch('/api/camiones').then(r=>r.json()).then(d=>{const e=document.getElementById('bcr');if(!d||!d.total)return;
+  e.innerHTML=`🚛 <b>${d.total.toLocaleString('es-AR')} camiones</b> en las playas de los puertos del Gran Rosario a las 7 h del ${d.fecha} · <b>${d.varSemana>=0?'+':''}${d.varSemana}%</b> que la semana pasada · soja ${d.granos.soja.toLocaleString('es-AR')}, maíz ${d.granos.maiz.toLocaleString('es-AR')}, trigo ${d.granos.trigo.toLocaleString('es-AR')} <span style="opacity:.6">· Fuente: Bolsa de Comercio de Rosario${d.enVivo?'':' (último dato guardado)'}</span>`;e.style.display='block';}).catch(()=>{});
 </script>
 </body>
 </html>
