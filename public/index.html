@@ -85,6 +85,11 @@
   .alta{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
   .alta label{font-size:12px;color:var(--muted);display:block;margin-bottom:4px}
   .alta input,.alta select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+  .vivo{display:flex;align-items:center;gap:8px;font-family:"Geist Mono",monospace;font-size:12px;color:var(--muted);margin-top:16px}
+  .pulso{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 0 rgba(10,122,62,.5);animation:pulso 1.8s infinite}
+  @keyframes pulso{0%{box-shadow:0 0 0 0 rgba(10,122,62,.45)}70%{box-shadow:0 0 0 8px rgba(10,122,62,0)}100%{box-shadow:0 0 0 0 rgba(10,122,62,0)}}
+  .maq button{font-size:13px;padding:8px 14px}
+  .maq .estadoM{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
   .vacio{color:var(--muted);padding:18px 0;border-bottom:1px solid var(--line)}
   @media(max-width:720px){.alta{grid-template-columns:1fr}}
   .wa-btn{position:fixed;right:22px;bottom:22px;z-index:1000;background:#1f3d2a;color:#fff;border-radius:999px;padding:13px 20px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
@@ -242,7 +247,9 @@
   <div class="vista" id="v-maquinaria">
     <h1 class="titulo">La máquina que necesitás, cerca.</h1>
     <p class="bajada">Inspirado en Hello Tractor: contratistas y productores publican su maquinaria libre, y quien la necesita la encuentra por distancia y la pide por WhatsApp.</p>
-    <div class="frase">Busco <select id="mTipo"><option>Cosechadora</option><option>Sembradora</option><option>Pulverizadora</option><option>Tolva / camión</option><option>Embolsadora</option><option>Dron</option><option value="">cualquier máquina</option></select> cerca de <b id="mLoc">Casilda</b>.</div>
+    <div class="frase">Busco <select id="mTipo"><option>Cosechadora</option><option>Sembradora</option><option>Pulverizadora</option><option>Tolva / camión</option><option>Embolsadora</option><option>Dron</option><option value="">cualquier máquina</option></select> cerca de <b id="mLoc">Casilda</b>
+      para el <input id="mFecha" type="date" style="width:auto"> por <input id="mHa" type="number" min="1" value="200" style="width:3.2em"> hectáreas.</div>
+    <div class="vivo" id="mVivo"><span class="pulso"></span><span id="mVivoTxt">En vivo</span></div>
     <div id="mLista" style="margin-top:22px"></div>
     <div id="mapaMaq"></div>
     <section class="bloque">
@@ -467,23 +474,52 @@ const mapaMaq=L.map('mapaMaq',{scrollWheelZoom:false}).setView([-33,-61],8);
 L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:19,subdomains:'abcd',attribution:'© OpenStreetMap © CARTO'}).addTo(mapaMaq);
 const capaMaq=L.layerGroup().addTo(mapaMaq);
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-async function cargarMaquinas(){
-  const loc=$('origen').value, base=COORD[loc]; $('mLoc').textContent=loc; $('aLoc').value=loc;
-  const tipo=$('mTipo').value;
-  let lista=[];
-  try{const r=await fetch(SB+'?select=*&order=creado.desc&limit=200'+(tipo?'&tipo=eq.'+encodeURIComponent(tipo):''),{headers:SBH});lista=await r.json();if(!Array.isArray(lista))lista=[]}catch(e){}
-  lista.forEach(m=>m.km=Math.round(kmEntre(base,[m.lat,m.lon])*1.25));
-  lista.sort((a,b)=>a.km-b.km);
+const RSV='https://kwfatuawwvsjhnyqnkjl.supabase.co/rest/v1/reservas';
+$('mFecha').value=new Date(Date.now()-3*3600e3+864e5).toISOString().slice(0,10);
+let maqCache=[];
+async function cargarMaquinas(silencioso){
+  const loc=$('origen').value, base=COORD[loc]; $('mLoc').textContent=loc; if(!silencioso)$('aLoc').value=loc;
+  const tipo=$('mTipo').value, dia=$('mFecha').value;
+  let lista=[], tomadas=new Set();
+  try{
+    const [r1,r2]=await Promise.all([
+      fetch(SB+'?select=*&order=creado.desc&limit=200'+(tipo?'&tipo=eq.'+encodeURIComponent(tipo):''),{headers:SBH}),
+      fetch(RSV+'?select=maquina_id&fecha=eq.'+dia,{headers:SBH})]);
+    lista=await r1.json(); if(!Array.isArray(lista))lista=[];
+    const rs=await r2.json(); if(Array.isArray(rs)) rs.forEach(x=>tomadas.add(x.maquina_id));
+  }catch(e){}
+  lista.forEach(m=>{m.km=Math.round(kmEntre(base,[m.lat,m.lon])*1.25);
+    m.estado = tomadas.has(m.id)?'reservada' : (m.disponible_desde&&m.disponible_desde>dia)?'mas-tarde':'libre'});
+  lista.sort((a,b)=>(a.estado!=='libre')-(b.estado!=='libre')||a.km-b.km);
+  maqCache=lista;
+  const libres=lista.filter(m=>m.estado==='libre').length;
+  $('mVivoTxt').textContent=`En vivo · ${libres} disponible${libres===1?'':'s'} para el ${fecha(dia)} · actualizado ${new Date(Date.now()-3*3600e3).toISOString().slice(11,19)}`;
   capaMaq.clearLayers();
-  L.circleMarker(base,{radius:6,color:'#171614',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip('Tu lote',{permanent:true,direction:'left'}).addTo(capaMaq);
-  lista.forEach(m=>L.circleMarker([m.lat,m.lon],{radius:7,color:HEX.ok,weight:2,fillColor:HEX.ok,fillOpacity:.85}).bindPopup(`<b>${esc(m.tipo)}</b><br>${esc(m.nombre||'')}<br>${esc(m.localidad)} · ${m.km} km`).addTo(capaMaq));
-  if(lista.length) mapaMaq.fitBounds([base,...lista.slice(0,8).map(m=>[m.lat,m.lon])],{padding:[50,50],maxZoom:10}); else mapaMaq.setView(base,9);
-  const wa=c=>{const d=String(c||'').replace(/\D/g,'');return d.length>=8?`https://wa.me/${d.startsWith('54')?d:'549'+d}?text=${encodeURIComponent('Hola, te escribo por Cosecha Ruta. ¿Tenés la máquina disponible?')}`:null};
-  $('mLista').innerHTML = lista.length ? lista.slice(0,8).map(m=>{const link=wa(m.contacto);
-    return `<div class="maq"><div><div class="n">${esc(m.tipo)}${m.nombre?' · '+esc(m.nombre):''}</div><div class="d">${esc(m.localidad)} · a ${m.km} km${m.precio?' · '+esc(m.precio):''}${m.disponible_desde?' · desde el '+fecha(m.disponible_desde):''}</div></div>
-    ${link?`<a href="${link}" target="_blank" rel="noopener">Pedir por WhatsApp</a>`:'<span class="d">Sin contacto</span>'}</div>`}).join('')
+  L.circleMarker(base,{radius:6,color:'#0a0a0a',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip('Tu lote',{permanent:true,direction:'left'}).addTo(capaMaq);
+  lista.forEach(m=>{const c=m.estado==='libre'?HEX.ok:'#999';L.circleMarker([m.lat,m.lon],{radius:7,color:c,weight:2,fillColor:c,fillOpacity:.85}).bindPopup(`<b>${esc(m.tipo)}</b><br>${esc(m.nombre||'')}<br>${esc(m.localidad)} · ${m.km} km`).addTo(capaMaq)});
+  if(!silencioso){ if(lista.length) mapaMaq.fitBounds([base,...lista.slice(0,8).map(m=>[m.lat,m.lon])],{padding:[50,50],maxZoom:10}); else mapaMaq.setView(base,9); }
+  $('mLista').innerHTML = lista.length ? lista.slice(0,10).map((m,i)=>{
+    const est = m.estado==='libre'?`<span class="estadoM" style="color:${HEX.ok}">Libre el ${fecha(dia)}</span>`
+      : m.estado==='reservada'?`<span class="estadoM">Reservada el ${fecha(dia)}</span>`:`<span class="estadoM">Libre desde el ${fecha(m.disponible_desde)}</span>`;
+    return `<div class="maq"><div><div class="n">${esc(m.tipo)}${m.nombre?' · '+esc(m.nombre):''}</div>
+      <div class="d">${esc(m.localidad)} · a ${m.km} km${m.precio?' · '+esc(m.precio):''}</div><div style="margin-top:4px">${est}</div></div>
+      ${m.estado==='libre'?`<button data-i="${i}">Reservar</button>`:'<span></span>'}</div>`}).join('')
     : `<div class="vacio">Todavía no hay ${tipo?esc(tipo.toLowerCase())+'s':'máquinas'} publicadas en la zona. Publicá la primera abajo.</div>`;
+  $('mLista').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>reservar(maqCache[+b.dataset.i],b));
 }
+async function reservar(m,b){
+  const dia=$('mFecha').value, ha=parseInt($('mHa').value)||null;
+  b.disabled=true;b.textContent='Reservando…';
+  const r=await fetch(RSV,{method:'POST',headers:{...SBH,Prefer:'return=minimal'},body:JSON.stringify({maquina_id:m.id,fecha:dia,hectareas:ha,localidad:$('origen').value})}).catch(()=>null);
+  if(r&&r.ok){
+    const d=String(m.contacto||'').replace(/\D/g,'');
+    const txt=`Hola${m.nombre?' '+m.nombre:''}, reservé tu ${m.tipo.toLowerCase()} por Cosecha Ruta para el ${fecha(dia)}${ha?`, ${ha} ha`:''} en ${$('origen').value}. ¿Confirmamos?`;
+    b.outerHTML = d.length>=8 ? `<a href="https://wa.me/${d.startsWith('54')?d:'549'+d}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Reservada · confirmar por WhatsApp</a>` : `<span class="estadoM" style="color:${HEX.ok}">Reservada</span>`;
+    setTimeout(()=>cargarMaquinas(true),1500);
+  } else { b.textContent='Ya la reservaron'; setTimeout(()=>cargarMaquinas(true),800); }
+}
+let pollMaq=setInterval(()=>{ if(document.getElementById('v-maquinaria').classList.contains('activa')&&!document.hidden) cargarMaquinas(true) },8000);
+$('mFecha').onchange=()=>cargarMaquinas();
 $('mTipo').onchange=cargarMaquinas;
 $('publicar').onclick=async()=>{
   const loc=$('aLoc').value, [lat,lon]=COORD[loc];
