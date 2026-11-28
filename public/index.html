@@ -34,6 +34,10 @@
   .prov .p{text-align:right;font-family:Georgia,serif;font-size:18px}
   .prov button{grid-column:2;justify-self:end;font:inherit;font-size:13px;border:0;background:var(--soja);color:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
   .prov button.ok{background:#e9efe0;color:var(--soja)}
+  .tl{display:flex;gap:2px;height:38px;align-items:stretch;margin:6px 0 2px}
+  .tl div{flex:1;border-radius:2px}
+  .tl-eje{display:flex;font-size:10px;opacity:.6}.tl-eje span{flex:1}
+  .ventana{background:#f3f5ea;border:1px solid #c9d3b0;border-radius:10px;padding:12px 14px;margin:10px 0 14px}
   .aviso{font-size:12px;opacity:.6;margin-top:10px}
   .alerta{background:#fbeee0;border:1px solid #e6c9a8;border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:14px}
   .pedidos{margin-top:22px}
@@ -62,7 +66,8 @@
       <button class="card" data-s="flete"><div class="ic">🚛</div><b>Camión / flete</b><span>Transportistas libres cerca para llevar el grano</span></button>
       <button class="card" data-s="cosechadora"><div class="ic">🌾</div><b>Cosechadora</b><span>Contratistas con máquina disponible</span></button>
       <button class="card" data-s="embolsadora"><div class="ic">🧺</div><b>Embolsadora y silobolsas</b><span>Guardá el grano en el campo si no podés mandarlo</span></button>
-      <button class="card" data-s="dron"><div class="ic">🚁</div><b>Dron de pulverización</b><span>Aplicación rápida aunque el lote esté húmedo</span></button>
+      <button class="card" data-s="dron"><div class="ic">🚁</div><b>Dron de pulverización</b><span>Te decimos cuándo conviene aplicar y lo mandamos</span></button>
+      <a class="card" href="/camiones.html" style="text-decoration:none"><div class="ic">🗺️</div><b>Camiones en ruta</b><span>Mapa en vivo del flujo hacia los puertos</span></a>
       <a class="card destacada" href="/cupo.html" style="text-decoration:none"><div class="ic">🎫</div><b>¿Llego a mi cupo?</b><span>Camino, lluvia y camiones en el puerto, por WhatsApp</span></a>
     </div>
     <div class="pedidos" id="pedidos"></div>
@@ -79,6 +84,7 @@
     <div id="alertaLluvia"></div>
     <h1 id="vTitulo"></h1>
     <p class="sub" id="vSub"></p>
+    <div id="dronInfo"></div>
     <div id="lista"></div>
     <p class="aviso" id="avisoProv">Proveedores de ejemplo para la demo. Aleph Hackathon Rosario, 28/11/2026.</p>
   </section>
@@ -134,6 +140,8 @@ function abrir(servicio){
   $('vTitulo').textContent=`${S.t} cerca de ${loc}`; $('vSub').textContent=S.s;
   $('alertaLluvia').innerHTML = params.get('motivo')==='lluvia' && servicio==='embolsadora'
     ? `<div class="alerta">🌧️ <b>Tu cupo está en riesgo por la lluvia.</b> En vez de perder el día, embolsá el grano en el campo y mandalo cuando se seque el camino.</div>` : '';
+  $('dronInfo').innerHTML='';
+  if(servicio==='dron') cargarVentanas(loc);
   const ps=proveedores(servicio,loc);
   $('lista').innerHTML=ps.map(p=>{
     const v=precio(servicio,p);
@@ -142,13 +150,34 @@ function abrir(servicio){
       <div><div class="p">${S.fmt(v)}</div><div class="d" style="text-align:right">${S.unidad}</div></div>${total}
       <button data-n="${p.nombre}" data-v="${S.fmt(v)}">Pedir por WhatsApp</button></div>`}).join('');
   $('lista').querySelectorAll('button').forEach(b=>b.onclick=()=>{
-    b.textContent='✓ Pedido enviado'; b.className='ok'; b.disabled=true;
+    b.textContent = servicio==='dron'&&mejorVentana ? `✓ Dron agendado ${fh(mejorVentana.desde)}` : '✓ Pedido enviado'; b.className='ok'; b.disabled=true;
     let ped=[];try{ped=JSON.parse(localStorage.getItem('pedidos')||'[]')}catch(e){}
     ped.unshift({s:S.t,n:b.dataset.n,v:b.dataset.v,loc}); try{localStorage.setItem('pedidos',JSON.stringify(ped.slice(0,6)))}catch(e){}
   });
   $('avisoProv').textContent = servicio==='flete' ? 'Transportistas de ejemplo. Precio: tarifa orientativa de Fetra (feb-2026) estimada por distancia; cada transportista ajusta ±. Aleph Hackathon Rosario, 28/11/2026.' : 'Proveedores y precios de ejemplo para la demo. Aleph Hackathon Rosario, 28/11/2026.';
   history.replaceState(null,'',`?servicio=${servicio}&loc=${encodeURIComponent(loc)}${params.get('motivo')?'&motivo='+params.get('motivo'):''}`);
   window.scrollTo(0,0);
+}
+let mejorVentana=null;
+function fh(iso){const d=new Date(iso+':00Z');const hoy=new Date(Date.now()-3*3600e3);const dd=Math.round((Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())-Date.UTC(hoy.getUTCFullYear(),hoy.getUTCMonth(),hoy.getUTCDate()))/864e5);
+  return (dd===0?'hoy':dd===1?'mañana':'pasado mañana')+' '+iso.slice(11,16)}
+async function cargarVentanas(loc){
+  const [lat,lon]=LOC[loc];
+  $('dronInfo').innerHTML='<div class="ventana">Buscando la mejor ventana para pulverizar con el pronóstico hora por hora…</div>';
+  try{
+    const r=await fetch(`/api/ventanas?lat=${lat}&lon=${lon}`); const v=await r.json(); if(!r.ok)throw 0;
+    mejorVentana=v.mejor;
+    const col=x=>x.apta?'#4f7a35':x.motivo==='de noche'?'#e4dccb':x.motivo==='lluvia'?'#8aa6b8':'#d8a48f';
+    const fin=v.mejor?new Date(new Date(v.mejor.hasta+':00Z').getTime()+3600e3).toISOString().slice(0,16):null;
+    $('dronInfo').innerHTML=`<div class="ventana">
+      <b>${v.mejor?`✅ Mejor ventana: ${fh(v.mejor.desde)} a ${fin.slice(11,16)} (${v.mejor.horas} h)`:'⛔ No hay ventanas aptas en las próximas 48 h'}</b>
+      <div style="font-size:13px;opacity:.75;margin-top:2px">Viento entre 3 y 12 km/h, sin lluvia, Delta T entre 2 y 8 °C, de día. Pronóstico real para ${loc} (Open-Meteo).</div>
+      <div class="tl">${v.horas.map(x=>`<div style="background:${col(x)}" title="${fh(x.hora)} · viento ${x.viento} km/h (ráfagas ${x.rafagas}) · ${x.temp}°C · HR ${x.hr}% · ΔT ${x.deltaT}${x.motivo?' · '+x.motivo:' · APTA'}"></div>`).join('')}</div>
+      <div class="tl-eje">${v.horas.map((x,i)=>`<span>${x.hora.slice(11,13)==='00'||i===0?fh(x.hora).split(' ')[0]:''}</span>`).join('')}</div>
+      <div style="font-size:11px;margin-top:6px;display:flex;gap:12px;flex-wrap:wrap"><span>🟩 apta</span><span style="color:#a0521d">■ viento, ráfagas o humedad</span><span style="color:#5f7d8e">■ lluvia</span><span style="opacity:.6">■ de noche</span></div>
+    </div>`;
+    document.querySelectorAll('#lista button').forEach(b=>{ if(mejorVentana) b.textContent=`Mandar dron · ${fh(mejorVentana.desde)}` });
+  }catch(e){$('dronInfo').innerHTML='<div class="ventana">No pude traer el pronóstico ahora.</div>'}
 }
 function mostrarPedidos(){
   let ped=[];try{ped=JSON.parse(localStorage.getItem('pedidos')||'[]')}catch(e){}

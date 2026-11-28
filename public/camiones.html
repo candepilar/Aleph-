@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosecha Ruta — Camiones en ruta</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{--tierra:#3b2f22;--papel:#f7f3ea;--linea:#d9ceb6;--soja:#5b6b2f}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"IBM Plex Sans",system-ui,-apple-system,Segoe UI,sans-serif;background:var(--papel);color:var(--tierra)}
+  #mapa{position:fixed;inset:0}
+  .panel{position:fixed;top:14px;left:14px;z-index:600;background:#fffdf8;border:1px solid var(--linea);border-radius:12px;padding:14px 16px;width:300px;box-shadow:0 2px 12px rgba(59,47,34,.1)}
+  .panel h1{margin:0 0 2px;font-family:Georgia,serif;font-weight:normal;font-size:22px}
+  .panel a{color:var(--soja);font-size:13px}
+  .big{font-family:Georgia,serif;font-size:34px;line-height:1.1}
+  .fila{display:flex;justify-content:space-between;font-size:13px;padding:5px 0;border-top:1px dashed var(--linea)}
+  .nota{font-size:11px;opacity:.65;margin-top:8px;line-height:1.4}
+  .camion{font-size:18px;line-height:18px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25));transition:transform .2s}
+  .term{background:#3b2f22;color:#fff;border-radius:12px;padding:3px 8px;font-size:11px;white-space:nowrap}
+  @media(max-width:600px){.panel{width:auto;right:14px}}
+</style>
+</head>
+<body>
+<div id="mapa"></div>
+<div class="panel">
+  <a href="/">← Todas las herramientas</a>
+  <h1>Camiones en ruta</h1>
+  <div class="big" id="enRuta">—</div>
+  <div style="font-size:13px;opacity:.75">camiones de granos yendo hacia los puertos del Gran Rosario</div>
+  <div class="fila"><span>En playas a las 7 h (BCR)</span><b id="bcrTot">—</b></div>
+  <div class="fila"><span>Contra la semana pasada</span><b id="bcrVar">—</b></div>
+  <div class="fila"><span>Trigo · Soja · Maíz</span><b id="bcrGr">—</b></div>
+  <div class="fila"><span>Cada 🚛 en el mapa</span><b id="escala">—</b></div>
+  <div class="nota">El total de camiones es real (Bolsa de Comercio de Rosario, posición diaria). Las posiciones y el movimiento en el mapa son una <b>simulación</b>: no existe una fuente pública con el GPS de cada camión. Las rutas siguen el trazado real de las rutas (OSRM / OpenStreetMap).</div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const mapa=L.map('mapa',{zoomControl:false}).setView([-33.0,-61.0],9);
+L.control.zoom({position:'bottomright'}).addTo(mapa);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapa);
+
+const ORIGENES=[["Casilda",-33.044,-61.168],["Marcos Juárez",-32.697,-62.106],["Venado Tuerto",-33.746,-61.969],["Cañada de Gómez",-32.816,-61.395],
+  ["Firmat",-33.459,-61.483],["Totoras",-32.584,-61.168],["Las Rosas",-32.476,-61.58],["Pergamino",-33.889,-60.573],["Arequito",-33.147,-61.469],["El Trébol",-32.2,-61.701]];
+const TERMINALES=[["Timbúes",-32.667,-60.79],["Pto. Gral. San Martín",-32.716,-60.733],["San Lorenzo",-32.745,-60.737],["Rosario",-32.95,-60.63],["Gral. Lagos",-33.112,-60.567],["Arroyo Seco",-33.155,-60.508]];
+const GRANOS=[["trigo",'🟡'],["soja",'🟢'],["maíz",'🟠']];
+
+TERMINALES.forEach(([n,la,lo])=>L.marker([la,lo],{icon:L.divIcon({className:'',html:`<span class="term">⚓ ${n}</span>`,iconAnchor:[10,10]})}).addTo(mapa));
+ORIGENES.forEach(([n,la,lo])=>L.circleMarker([la,lo],{radius:4,color:'#5b6b2f',fillOpacity:.8}).bindTooltip(n).addTo(mapa));
+
+function lerp(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
+function largo(ruta){let L=0,seg=[];for(let i=1;i<ruta.length;i++){const d=Math.hypot(ruta[i][0]-ruta[i-1][0],ruta[i][1]-ruta[i-1][1]);seg.push(d);L+=d}return{L,seg}}
+function punto(ruta,info,t){let obj=t*info.L;for(let i=0;i<info.seg.length;i++){if(obj<=info.seg[i])return lerp(ruta[i],ruta[i+1],info.seg[i]?obj/info.seg[i]:0);obj-=info.seg[i]}return ruta[ruta.length-1]}
+
+async function ruta(o,d){ // trazado real por rutas con OSRM; si falla, línea recta
+  try{
+    const r=await fetch(`https://router.project-osrm.org/route/v1/driving/${o[2]},${o[1]};${d[2]},${d[1]}?overview=simplified&geometries=geojson`);
+    const j=await r.json(); const c=j.routes[0].geometry.coordinates.map(([lo,la])=>[la,lo]); if(c.length>1)return c;
+  }catch(e){}
+  return [[o[1],o[2]],[d[1],d[2]]];
+}
+const camiones=[];
+async function iniciar(total){
+  const marcadores=Math.min(90,Math.max(25,Math.round(total/80)));
+  const enRuta=Math.round(total*0.35); // estimación: parte del flujo diario que está viajando en este momento
+  document.getElementById('enRuta').textContent=enRuta.toLocaleString('es-AR');
+  document.getElementById('escala').textContent=`≈ ${Math.round(enRuta/marcadores)} camiones`;
+  const pares=[];
+  for(let i=0;i<ORIGENES.length;i++){pares.push([ORIGENES[i],TERMINALES[i%TERMINALES.length]]);pares.push([ORIGENES[i],TERMINALES[(i+2)%TERMINALES.length]])}
+  const rutas=await Promise.all(pares.map(([o,d])=>ruta(o,d)));
+  rutas.forEach((r,i)=>L.polyline(r,{color:'#5b6b2f',weight:2,opacity:.25}).addTo(mapa));
+  for(let k=0;k<marcadores;k++){
+    const i=k%rutas.length, r=rutas[i], info=largo(r), g=GRANOS[k%3];
+    const m=L.marker(punto(r,info,Math.random()),{icon:L.divIcon({className:'',html:`<div class="camion">🚛</div>`,iconSize:[18,18],iconAnchor:[9,9]})}).addTo(mapa);
+    const [o,d]=pares[i];
+    m.bindPopup(`<b>${o[0]} → ${d[0]}</b><br>Carga: ${g[1]} ${g[0]}, ~30 t<br><small>Posición simulada</small>`);
+    camiones.push({m,r,info,t:Math.random(),v:0.0008+Math.random()*0.0012});
+  }
+  setInterval(()=>camiones.forEach(c=>{c.t+=c.v;if(c.t>1)c.t=0;c.m.setLatLng(punto(c.r,c.info,c.t))}),120);
+}
+fetch('/api/camiones').then(r=>r.json()).then(d=>{
+  document.getElementById('bcrTot').textContent=d.total.toLocaleString('es-AR')+' ('+d.fecha+')';
+  document.getElementById('bcrVar').textContent=(d.varSemana>=0?'+':'')+d.varSemana+'%';
+  document.getElementById('bcrGr').textContent=`${d.granos.trigo.toLocaleString('es-AR')} · ${d.granos.soja.toLocaleString('es-AR')} · ${d.granos.maiz.toLocaleString('es-AR')}`;
+  iniciar(d.total);
+}).catch(()=>iniciar(4000));
+</script>
+</body>
+</html>
