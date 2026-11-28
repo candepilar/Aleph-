@@ -118,7 +118,7 @@ function proveedores(servicio, loc){
 }
 function precio(servicio,p){
   const S=SERV[servicio];
-  if(servicio==='flete') return S.precio(Math.round(km(LOC[$('loc').value],[-32.667,-60.79])*1.25));
+  if(servicio==='flete') return S.precio(Math.round(km(LOC[$('loc').value],[-32.667,-60.79])*1.25)) + [0,-600,450,900,-300][p.i%5];
   if(S.usd) return S.usd[p.i%S.usd.length];
   return S.ars[p.i%S.ars.length];
 }
