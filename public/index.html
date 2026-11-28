@@ -70,7 +70,7 @@ Ej: <i>"Tengo 3 camiones de soja en Casilda para Timbúes"</i></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const mapa = L.map('mapa',{zoomControl:true}).setView([-33.0,-61.2],8);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap · © CARTO'}).addTo(mapa);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapa);
 let capa = L.layerGroup().addTo(mapa);
 const COLOR = {transitable:'#4f7a35','con precaución':'#c99a1e',intransitable:'#b23a2a'};
 
