@@ -58,6 +58,13 @@
   .leyenda i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
   .caso{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:end}
   .caso p{margin:0;line-height:1.65}
+  .dron-form{font-size:17px;line-height:2.2}
+  .dron-form select{font:inherit;font-weight:500;background:transparent;border:0;border-bottom:1.5px solid var(--ink);padding:0 2px;appearance:none;-webkit-appearance:none;cursor:pointer}
+  .comparar{display:grid;grid-template-columns:1fr 1fr;margin:20px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .comparar>div{padding:18px 18px 18px 0}.comparar>div+div{padding-left:18px;border-left:1px solid var(--line)}
+  #mapaDron{height:260px;margin-top:20px;border-radius:10px;border:1px solid var(--line);filter:grayscale(.35)}
+  .btn2{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+  .btn2:hover{background:var(--ink);color:#fff}
   footer{margin:64px 0 40px;padding-top:18px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.8}
   footer a{color:var(--ink)}
   .cargando{opacity:.4;transition:opacity .2s}
@@ -116,6 +123,27 @@
       <div class="leyenda"><span><i style="background:var(--ok)"></i>Apta</span><span><i style="background:#dcb49a"></i>Viento o humedad</span><span><i style="background:#a9c0cf"></i>Lluvia</span><span><i style="background:#ebe8e1"></i>Noche</span></div>
     </section>
 
+    <section class="bloque" id="dron">
+      <h3>Repuesto urgente por dron</h3>
+      <p class="sub">Inspirado en Zipline: si la cosechadora se rompe en plena cosecha, el repuesto llega volando en vez de esperar una camioneta.</p>
+      <div class="dron-form">
+        Necesito <select id="pieza">
+          <option value="0.9">un rodamiento (0,9 kg)</option>
+          <option value="1.2">una correa de cosechadora (1,2 kg)</option>
+          <option value="0.4">un sensor de rendimiento (0,4 kg)</option>
+          <option value="0.6">un filtro de aceite (0,6 kg)</option>
+          <option value="3.5">una cadena de embocador (3,5 kg)</option>
+        </select> en mi lote de <b id="loteNom">Casilda</b>, desde un proveedor en <select id="hub"></select>.
+      </div>
+      <div class="comparar">
+        <div><div class="t" style="font-size:12px;color:var(--muted)">Por dron</div><div class="v num" id="tDron" style="font-size:28px;font-weight:500;margin:6px 0 4px">—</div><div class="s" id="tDronS" style="font-size:12px;color:var(--muted);line-height:1.45"></div></div>
+        <div><div class="t" style="font-size:12px;color:var(--muted)">Por camioneta</div><div class="v num" id="tAuto" style="font-size:28px;font-weight:500;margin:6px 0 4px">—</div><div class="s" id="tAutoS" style="font-size:12px;color:var(--muted);line-height:1.45"></div></div>
+      </div>
+      <p class="det" id="dronVeredicto" style="margin:16px 0 0;line-height:1.6"></p>
+      <div class="acciones" style="margin-top:16px"><button class="btn2" id="enviarDron">Simular envío</button><small id="dronNota"></small></div>
+      <div id="mapaDron"></div>
+    </section>
+
     <section class="bloque" id="caso" style="display:none">
       <h3>Un caso real en tu zona</h3>
       <p class="sub" id="casoSub"></p>
@@ -129,7 +157,8 @@
     Precios: <a href="https://www.bcr.com.ar/es/mercados/mercado-de-granos/cotizaciones/cotizaciones-locales-0" target="_blank">Cámara Arbitral de Cereales de Rosario</a>.
     Flete: tarifa orientativa Fetra (feb-2026), ajustada por distancia.
     Humedad del suelo: <a href="https://earthdata.nasa.gov/gibs" target="_blank">NASA SMAP</a>.
-    El estado del camino y el horario de salida son estimaciones propias.<br>
+    Dron: parámetros de referencia de Zipline (101 km/h de crucero, hasta 1,75 kg de carga, 160 km ida y vuelta); viento actual de Open-Meteo. Operar drones fuera de la vista requiere autorización de la ANAC.
+    El estado del camino, el horario de salida y los tiempos de entrega son estimaciones propias.<br>
     Aleph Hackathon Rosario · 28 de noviembre de 2026.
   </footer>
 </div>
@@ -225,8 +254,54 @@ async function analizar(){
     $('casoGrafico').innerHTML=barras(t.serie,{alto:70,resaltar:idx});
     $('casoTexto').innerHTML=`Ese día llovieron <b>${t.mm} mm</b> (${t.mm7dias} mm en la semana). A la mañana siguiente el camino de tierra quedó <b style="color:${COLOR[ct.estado]}">${ct.estado}</b>${ct.diasSecado?` por unos ${ct.diasSecado} días`:''}. A las 6 de la mañana, Cosecha Ruta le habría avisado a cada productor con cupo que no saliera, y le habría propuesto reprogramar.`;
   } else $('caso').style.display='none';
+  vientoAhora=r.ventanas&&r.ventanas.horas[0]||null; calcularDron();
   $('main').classList.remove('cargando');
 }
+
+// ================= Repuesto urgente por dron (inspirado en Zipline) =================
+const COORD={"Casilda":[-33.044,-61.168],"Marcos Juárez":[-32.697,-62.106],"Venado Tuerto":[-33.746,-61.969],"Cañada de Gómez":[-32.816,-61.395],"Firmat":[-33.459,-61.483],"Arequito":[-33.147,-61.469],"Totoras":[-32.584,-61.168],"Las Rosas":[-32.476,-61.58],"Armstrong":[-32.782,-61.603],"Rufino":[-34.268,-62.712],"Pergamino":[-33.889,-60.573],"Bell Ville":[-32.626,-62.689],"Leones":[-32.661,-62.297],"Pujato":[-33.017,-61.043],"Chabás":[-33.246,-61.357],"Carcarañá":[-32.857,-61.153],"El Trébol":[-32.2,-61.701],"Corral de Bustos":[-33.282,-62.184],"Rosario":[-32.95,-60.65]};
+["Rosario","Casilda","Venado Tuerto","Marcos Juárez","Cañada de Gómez","Firmat","Pergamino"].forEach(n=>$('hub').add(new Option(n,n)));
+const ZIP={vel:101,carga:1.75,radio:80}; // km/h, kg, km (160 km ida y vuelta)
+const mapaDron=L.map('mapaDron',{scrollWheelZoom:false}).setView([-33,-61],8);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mapaDron);
+const capaDron=L.layerGroup().addTo(mapaDron);
+function kmEntre(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);return 2*R*Math.asin(Math.sqrt(Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2))}
+let vientoAhora=null, animando=null;
+function minTxt(m){m=Math.round(m);return m<60?`${m} min`:`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')} min`}
+function calcularDron(){
+  const lote=$('origen').value; $('loteNom').textContent=lote;
+  let hub=$('hub').value; if(hub===lote){ $('hub').value=hub=(lote==='Rosario'?'Casilda':'Rosario'); }
+  const a=COORD[hub], b=COORD[lote], km=kmEntre(a,b), kg=parseFloat($('pieza').value);
+  const minDron=km/ZIP.vel*60+4;              // + preparación y lanzamiento
+  const kmRuta=km*1.3, minAuto=kmRuta/60*60+25; // camino real ~30% más largo, 60 km/h promedio, + 25 min de búsqueda/carga
+  $('tDron').textContent=minTxt(minDron); $('tDronS').textContent=`${Math.round(km)} km en línea recta a ${ZIP.vel} km/h`;
+  $('tAuto').textContent=minTxt(minAuto); $('tAutoS').textContent=`~${Math.round(kmRuta)} km por ruta y camino, más búsqueda y carga`;
+  const problemas=[];
+  if(kg>ZIP.carga) problemas.push(`pesa ${String(kg).replace('.',',')} kg y un dron tipo Zipline lleva hasta ${String(ZIP.carga).replace('.',',')} kg`);
+  if(km>ZIP.radio) problemas.push(`está a ${Math.round(km)} km y el radio de servicio es de ${ZIP.radio} km`);
+  if(vientoAhora&&vientoAhora.rafagas>45) problemas.push(`hay ráfagas de ${vientoAhora.rafagas} km/h ahora en ${lote}`);
+  const ahorro=minAuto-minDron;
+  $('dronVeredicto').innerHTML = problemas.length
+    ? `<b style="color:${HEX.bad}">No conviene por dron:</b> ${problemas.join(' y ')}. Va por camioneta.`
+    : `<b style="color:${HEX.ok}">Apto para dron.</b> La cosechadora vuelve a trabajar <b>${minTxt(ahorro)} antes</b>.${vientoAhora?` Viento ahora en ${lote}: ${vientoAhora.viento} km/h, ráfagas de ${vientoAhora.rafagas} km/h.`:''}`;
+  $('enviarDron').disabled=!!problemas.length; $('enviarDron').style.opacity=problemas.length?.4:1;
+  capaDron.clearLayers(); if(animando){clearInterval(animando);animando=null}
+  L.polyline([a,b],{color:HEX.ok,weight:2.5,dashArray:'4 6'}).addTo(capaDron);
+  L.circleMarker(a,{radius:6,color:'#171614',weight:2,fillColor:'#171614',fillOpacity:1}).bindTooltip(hub+' · proveedor',{permanent:true,direction:'left'}).addTo(capaDron);
+  L.circleMarker(b,{radius:6,color:'#171614',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip('Lote en '+lote,{permanent:true,direction:'right'}).addTo(capaDron);
+  mapaDron.fitBounds([a,b],{padding:[60,60]});
+  $('dronNota').textContent='';
+  return {a,b,minDron};
+}
+$('pieza').onchange=calcularDron; $('hub').onchange=calcularDron;
+$('enviarDron').onclick=()=>{
+  const {a,b,minDron}=calcularDron();
+  const m=L.circleMarker(a,{radius:5,color:HEX.ok,fillColor:HEX.ok,fillOpacity:1}).addTo(capaDron);
+  let t=0; const pasos=80;
+  animando=setInterval(()=>{t++;const f=t/pasos;m.setLatLng([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f]);
+    $('dronNota').textContent=`En vuelo · llega en ${minTxt(minDron*(1-f))}`;
+    if(t>=pasos){clearInterval(animando);animando=null;$('dronNota').textContent='Entregado en el lote. Simulación del recorrido.'}},60);
+};
 $('analizar').onclick=analizar;
 analizar();
 </script>
