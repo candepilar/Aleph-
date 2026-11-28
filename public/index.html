@@ -167,6 +167,37 @@
   footer{font-size:12px;border-top:1px solid var(--line)}
   .leaflet-tooltip{font-family:Geist,sans-serif;font-size:12px;border:1px solid var(--line);box-shadow:none;border-radius:6px}
   @media(max-width:720px){.vista .titulo,.vista>h1.titulo{font-size:38px;margin-top:40px}.frase{font-size:18px;padding:16px}.respuesta{padding:18px}.pasos li{border-left:0;border-top:1px solid var(--line)}.pasos li:first-child{border-top:0}}
+  .tn{font-family:"Geist Mono",monospace;font-size:11px;color:#999;margin-right:8px}
+  .tabs button.activa .tn{color:var(--ink)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+  .chip{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:500}
+  .chip:hover{background:var(--soft)}
+  .chip.activa{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .filtros{display:grid;grid-template-columns:1.2fr 1fr .8fr auto;gap:12px;align-items:end;border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff}
+  .filtros label{display:block;font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:6px}
+  .filtros input{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:6px}
+  .fv{font-weight:600;padding:9px 0}
+  .resumenM{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;margin-top:14px;background:#fff}
+  .resumenM>div{padding:16px 18px}.resumenM>div+div{border-left:1px solid var(--line)}
+  .resumenM .t{font-family:"Geist Mono",monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+  .resumenM .v{font-size:24px;font-weight:600;letter-spacing:-.03em;margin-top:6px}
+  .mgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin-top:14px;align-items:start}
+  .mgrid #mapaMaq{margin-top:0;height:560px;position:sticky;top:64px}
+  .cards{display:grid;gap:10px}
+  .mc{border:1px solid var(--line);border-radius:12px;padding:16px;background:#fff;display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:start;transition:border-color .15s}
+  .mc:hover{border-color:#bbb}
+  .mc.ocupada{opacity:.55}
+  .ic{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);display:grid;place-items:center;font-family:"Geist Mono",monospace;font-size:12px;font-weight:500;background:var(--soft)}
+  .mc .n{font-weight:600;letter-spacing:-.01em}
+  .mc .d{font-size:13px;color:var(--muted);margin-top:2px;line-height:1.45}
+  .mc .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:var(--muted)}
+  .mc .der{text-align:right;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+  .mc .precio{font-weight:600;font-size:15px;white-space:nowrap}
+  .mc button,.mc a.btn{font-size:13px;padding:8px 14px;border-radius:6px;white-space:nowrap}
+  .mc a.btn{background:var(--ok);color:#fff;text-decoration:none}
+  .tag{font-family:"Geist Mono",monospace;font-size:10px;text-transform:uppercase;letter-spacing:.05em;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--muted)}
+  .tag.libre{color:var(--ok);border-color:#bfe0cc;background:#f1faf4}
+  @media(max-width:860px){.filtros{grid-template-columns:1fr 1fr}.mgrid{grid-template-columns:1fr}.mgrid #mapaMaq{position:static;height:300px}.resumenM{grid-template-columns:1fr}.resumenM>div+div{border-left:0;border-top:1px solid var(--line)}}
 </style>
 </head>
 <body>
@@ -174,10 +205,10 @@
   <nav><span class="marca">Cosecha Ruta</span><span id="actualizado">Gran Rosario</span></nav>
 
   <div class="tabs" id="tabs">
-    <button class="activa" data-v="puerto">Llegar al puerto</button>
-    <button data-v="campo">Mi campo · satélite</button>
-    <button data-v="maquinaria">Maquinaria compartida</button>
-    <button data-v="dronv">Repuesto por dron</button>
+    <button data-v="campo"><span class="tn">01</span>Tu campo</button>
+    <button class="activa" data-v="puerto"><span class="tn">02</span>Llegar al puerto</button>
+    <button data-v="maquinaria"><span class="tn">03</span>Alquilar maquinaria</button>
+    <button data-v="dronv"><span class="tn">04</span>Repuesto por dron</button>
   </div>
 
   <div class="vista activa" id="v-puerto">
@@ -246,22 +277,34 @@
   </div>
 
   <div class="vista" id="v-maquinaria">
-    <h1 class="titulo">La máquina que necesitás, cerca.</h1>
-    <p class="bajada">Inspirado en Hello Tractor: contratistas y productores publican su maquinaria libre, y quien la necesita la encuentra por distancia y la pide por WhatsApp.</p>
-    <div class="frase">Busco <select id="mTipo"><option>Cosechadora</option><option>Sembradora</option><option>Pulverizadora</option><option>Tolva / camión</option><option>Embolsadora</option><option>Dron</option><option value="">cualquier máquina</option></select> cerca de <b id="mLoc">Casilda</b>
-      para el <input id="mFecha" type="date" style="width:auto"> por <input id="mHa" type="number" min="1" value="200" style="width:3.2em"> hectáreas.</div>
+    <h1 class="titulo">La máquina que necesitás, a pocos kilómetros.</h1>
+    <p class="bajada">Contratistas y productores publican su maquinaria libre. Vos la encontrás por cercanía y fecha, la reservás y cerrás por WhatsApp. Como Hello Tractor, pensado para la zona núcleo.</p>
+    <div class="chips" id="mChips">
+      <button class="chip activa" data-t="">Todas</button><button class="chip" data-t="Cosechadora">Cosechadora</button><button class="chip" data-t="Tolva / camión">Camión</button>
+      <button class="chip" data-t="Embolsadora">Embolsadora</button><button class="chip" data-t="Pulverizadora">Pulverizadora</button><button class="chip" data-t="Dron">Dron</button><button class="chip" data-t="Sembradora">Sembradora</button>
+    </div>
+    <div class="filtros">
+      <div><label>Cerca de</label><div class="fv" id="mLoc">Casilda</div></div>
+      <div><label>Fecha</label><input id="mFecha" type="date"></div>
+      <div><label>Hectáreas</label><input id="mHa" type="number" min="1" value="200"></div>
+      <div class="fpub"><button class="btn2" id="irPublicar">+ Publicar mi máquina</button></div>
+    </div>
+    <div class="resumenM" id="mResumen"></div>
     <div class="vivo" id="mVivo"><span class="pulso"></span><span id="mVivoTxt">En vivo</span></div>
-    <div id="mLista" style="margin-top:22px"></div>
-    <div id="mapaMaq"></div>
-    <section class="bloque">
-      <h3>¿Tenés una máquina libre? Publicala</h3>
-      <p class="sub">Se publica al instante y la ven todos los productores de la zona.</p>
+    <div class="mgrid">
+      <div class="cards" id="mLista"></div>
+      <div id="mapaMaq"></div>
+    </div>
+    <section class="bloque" id="publicarBox">
+      <h3>Publicá tu máquina libre</h3>
+      <p class="sub">Aparece al instante para todos los productores de la zona. Las consultas te llegan a tu WhatsApp.</p>
       <div class="alta">
         <div><label>Máquina</label><select id="aTipo"><option>Cosechadora</option><option>Sembradora</option><option>Pulverizadora</option><option>Tolva / camión</option><option>Embolsadora</option><option>Dron</option></select></div>
         <div><label>Localidad</label><select id="aLoc"></select></div>
         <div><label>Nombre o empresa</label><input id="aNombre" maxlength="60" placeholder="Ej: Servicios Rossi"></div>
         <div><label>WhatsApp de contacto</label><input id="aContacto" maxlength="40" placeholder="Ej: 3415551234"></div>
-        <div><label>Precio (opcional)</label><input id="aPrecio" maxlength="60" placeholder="Ej: u$s 80/ha"></div>
+        <div><label>Precio</label><input id="aPrecio" maxlength="60" placeholder="Ej: u$s 80/ha"></div>
+        <div><label>Detalle</label><input id="aDetalle" maxlength="120" placeholder="Ej: cabezal sojero 35 pies"></div>
         <div><label>Disponible desde</label><input id="aDesde" type="date"></div>
       </div>
       <div class="acciones"><button id="publicar">Publicar máquina</button><small id="aNota"></small></div>
@@ -328,7 +371,7 @@ $('desde').value='6';
 // el select se ajusta al ancho del texto elegido
 function ajustar(s){const m=document.createElement('span');m.style.cssText='position:absolute;visibility:hidden;font:600 22px Geist';m.textContent=s.options[s.selectedIndex].text;document.body.appendChild(m);s.style.width=(m.offsetWidth+12)+'px';m.remove()}
 document.querySelectorAll('#v-puerto .frase select').forEach(s=>{ajustar(s);s.addEventListener('change',()=>{ajustar(s);analizar()})});
-setTimeout(()=>{const t=document.getElementById('mTipo');ajustar(t);t.addEventListener('change',()=>ajustar(t))},0);
+
 $('camiones').addEventListener('change',analizar);
 
 const fmt=n=>Number(n).toLocaleString('es-AR');
@@ -478,34 +521,48 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const RSV='https://kwfatuawwvsjhnyqnkjl.supabase.co/rest/v1/reservas';
 $('mFecha').value=new Date(Date.now()-3*3600e3+864e5).toISOString().slice(0,10);
 let maqCache=[];
+const INI={'Cosechadora':'COS','Sembradora':'SEM','Pulverizadora':'PUL','Tolva / camión':'CAM','Embolsadora':'EMB','Dron':'DRN'};
+let tipoSel='';
+document.querySelectorAll('#mChips .chip').forEach(c=>c.onclick=()=>{document.querySelectorAll('#mChips .chip').forEach(x=>x.classList.toggle('activa',x===c));tipoSel=c.dataset.t;cargarMaquinas()});
+$('irPublicar').onclick=()=>$('publicarBox').scrollIntoView({behavior:'smooth'});
 async function cargarMaquinas(silencioso){
   const loc=$('origen').value, base=COORD[loc]; $('mLoc').textContent=loc; if(!silencioso)$('aLoc').value=loc;
-  const tipo=$('mTipo').value, dia=$('mFecha').value;
+  const dia=$('mFecha').value, ha=parseInt($('mHa').value)||0;
   let lista=[], tomadas=new Set();
   try{
     const [r1,r2]=await Promise.all([
-      fetch(SB+'?select=*&order=creado.desc&limit=200'+(tipo?'&tipo=eq.'+encodeURIComponent(tipo):''),{headers:SBH}),
+      fetch(SB+'?select=*&order=creado.desc&limit=300'+(tipoSel?'&tipo=eq.'+encodeURIComponent(tipoSel):''),{headers:SBH}),
       fetch(RSV+'?select=maquina_id&fecha=eq.'+dia,{headers:SBH})]);
     lista=await r1.json(); if(!Array.isArray(lista))lista=[];
     const rs=await r2.json(); if(Array.isArray(rs)) rs.forEach(x=>tomadas.add(x.maquina_id));
   }catch(e){}
   lista.forEach(m=>{m.km=Math.round(kmEntre(base,[m.lat,m.lon])*1.25);
     m.estado = tomadas.has(m.id)?'reservada' : (m.disponible_desde&&m.disponible_desde>dia)?'mas-tarde':'libre'});
+  lista=lista.filter(m=>m.km<=150);
   lista.sort((a,b)=>(a.estado!=='libre')-(b.estado!=='libre')||a.km-b.km);
   maqCache=lista;
-  const libres=lista.filter(m=>m.estado==='libre').length;
-  $('mVivoTxt').textContent=`En vivo · ${libres} disponible${libres===1?'':'s'} para el ${fecha(dia)} · actualizado ${new Date(Date.now()-3*3600e3).toISOString().slice(11,19)}`;
+  const libres=lista.filter(m=>m.estado==='libre'), cerca=libres.length?Math.min(...libres.map(m=>m.km)):null;
+  $('mResumen').innerHTML=`<div><div class="t">Publicadas en la zona</div><div class="v num">${lista.length}</div></div>
+    <div><div class="t">Libres el ${fecha(dia)}</div><div class="v num" style="color:${libres.length?HEX.ok:'inherit'}">${libres.length}</div></div>
+    <div><div class="t">La más cercana</div><div class="v num">${cerca!=null?cerca+' km':'—'}</div></div>`;
+  $('mVivoTxt').textContent=`En vivo · actualizado ${new Date(Date.now()-3*3600e3).toISOString().slice(11,19)}`;
   capaMaq.clearLayers();
-  L.circleMarker(base,{radius:6,color:'#0a0a0a',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip('Tu lote',{permanent:true,direction:'left'}).addTo(capaMaq);
-  lista.forEach(m=>{const c=m.estado==='libre'?HEX.ok:'#999';L.circleMarker([m.lat,m.lon],{radius:7,color:c,weight:2,fillColor:c,fillOpacity:.85}).bindPopup(`<b>${esc(m.tipo)}</b><br>${esc(m.nombre||'')}<br>${esc(m.localidad)} · ${m.km} km`).addTo(capaMaq)});
-  if(!silencioso){ if(lista.length) mapaMaq.fitBounds([base,...lista.slice(0,8).map(m=>[m.lat,m.lon])],{padding:[50,50],maxZoom:10}); else mapaMaq.setView(base,9); }
-  $('mLista').innerHTML = lista.length ? lista.slice(0,10).map((m,i)=>{
-    const est = m.estado==='libre'?`<span class="estadoM" style="color:${HEX.ok}">Libre el ${fecha(dia)}</span>`
-      : m.estado==='reservada'?`<span class="estadoM">Reservada el ${fecha(dia)}</span>`:`<span class="estadoM">Libre desde el ${fecha(m.disponible_desde)}</span>`;
-    return `<div class="maq"><div><div class="n">${esc(m.tipo)}${m.nombre?' · '+esc(m.nombre):''}</div>
-      <div class="d">${esc(m.localidad)} · a ${m.km} km${m.precio?' · '+esc(m.precio):''}</div><div style="margin-top:4px">${est}</div></div>
-      ${m.estado==='libre'?`<button data-i="${i}">Reservar</button>`:'<span></span>'}</div>`}).join('')
-    : `<div class="vacio">Todavía no hay ${tipo?esc(tipo.toLowerCase())+'s':'máquinas'} publicadas en la zona. Publicá la primera abajo.</div>`;
+  L.circleMarker(base,{radius:7,color:'#0a0a0a',weight:2,fillColor:'#fff',fillOpacity:1}).bindTooltip('Tu lote',{permanent:true,direction:'left'}).addTo(capaMaq);
+  lista.forEach((m,i)=>{const c=m.estado==='libre'?HEX.ok:'#9a9a9a';L.circleMarker([m.lat,m.lon],{radius:8,color:'#fff',weight:2,fillColor:c,fillOpacity:1})
+    .bindTooltip(`${esc(m.tipo)} · ${m.km} km`,{direction:'top'}).on('click',()=>{const el=document.querySelector(`.mc[data-i="${i}"]`);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.style.borderColor='#0a0a0a';setTimeout(()=>el.style.borderColor='',1200)}}).addTo(capaMaq)});
+  if(!silencioso){ if(lista.length) mapaMaq.fitBounds([base,...lista.slice(0,10).map(m=>[m.lat,m.lon])],{padding:[40,40],maxZoom:10}); else mapaMaq.setView(base,9); }
+  const total=m=>{const v=String(m.precio||'').match(/u\$s\s*([\d.,]+)\s*\/\s*ha/i);return v&&ha?`≈ u$s ${fmt(Math.round(parseFloat(v[1].replace(',','.'))*ha))} por ${fmt(ha)} ha`:''};
+  $('mLista').innerHTML = lista.length ? lista.slice(0,12).map((m,i)=>{
+    const est = m.estado==='libre'?`<span class="tag libre">Libre el ${fecha(dia)}</span>`
+      : m.estado==='reservada'?`<span class="tag">Reservada el ${fecha(dia)}</span>`:`<span class="tag">Libre desde el ${fecha(m.disponible_desde)}</span>`;
+    return `<div class="mc ${m.estado!=='libre'?'ocupada':''}" data-i="${i}">
+      <div class="ic">${INI[m.tipo]||'MAQ'}</div>
+      <div><div class="n">${esc(m.tipo)}${m.nombre?' · '+esc(m.nombre):''}</div>
+        ${m.detalle?`<div class="d">${esc(m.detalle)}</div>`:''}
+        <div class="meta"><span>${esc(m.localidad)} · a ${m.km} km</span>${est}${m.es_demo?'<span class="tag">Ejemplo</span>':''}</div></div>
+      <div class="der"><div class="precio">${m.precio?esc(m.precio):'A convenir'}</div><div class="d">${total(m)}</div>
+        ${m.estado==='libre'?`<button data-i="${i}">Reservar</button>`:''}</div></div>`}).join('')
+    : `<div class="vacio">Todavía no hay ${tipoSel?esc(tipoSel.toLowerCase())+'s':'máquinas'} publicadas cerca de ${esc(loc)}. Publicá la primera.</div>`;
   $('mLista').querySelectorAll('button[data-i]').forEach(b=>b.onclick=()=>reservar(maqCache[+b.dataset.i],b));
 }
 async function reservar(m,b){
@@ -515,20 +572,20 @@ async function reservar(m,b){
   if(r&&r.ok){
     const d=String(m.contacto||'').replace(/\D/g,'');
     const txt=`Hola${m.nombre?' '+m.nombre:''}, reservé tu ${m.tipo.toLowerCase()} por Cosecha Ruta para el ${fecha(dia)}${ha?`, ${ha} ha`:''} en ${$('origen').value}. ¿Confirmamos?`;
-    b.outerHTML = d.length>=8 ? `<a href="https://wa.me/${d.startsWith('54')?d:'549'+d}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Reservada · confirmar por WhatsApp</a>` : `<span class="estadoM" style="color:${HEX.ok}">Reservada</span>`;
-    setTimeout(()=>cargarMaquinas(true),1500);
+    b.outerHTML = d.length>=8 ? `<a class="btn" href="https://wa.me/${d.startsWith('54')?d:'549'+d}?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Confirmar por WhatsApp</a>` : `<span class="tag libre">Reservada ✓</span>`;
+    setTimeout(()=>cargarMaquinas(true),2500);
   } else { b.textContent='Ya la reservaron'; setTimeout(()=>cargarMaquinas(true),800); }
 }
 let pollMaq=setInterval(()=>{ if(document.getElementById('v-maquinaria').classList.contains('activa')&&!document.hidden) cargarMaquinas(true) },8000);
 $('mFecha').onchange=()=>cargarMaquinas();
-$('mTipo').onchange=cargarMaquinas;
+$('mHa').onchange=()=>cargarMaquinas(true);
 $('publicar').onclick=async()=>{
   const loc=$('aLoc').value, [lat,lon]=COORD[loc];
   const fila={tipo:$('aTipo').value,localidad:loc,lat:lat+(Math.random()-.5)*.03,lon:lon+(Math.random()-.5)*.03,
-    nombre:$('aNombre').value.trim()||null,contacto:$('aContacto').value.trim()||null,precio:$('aPrecio').value.trim()||null,disponible_desde:$('aDesde').value||null};
+    nombre:$('aNombre').value.trim()||null,detalle:$('aDetalle').value.trim()||null,contacto:$('aContacto').value.trim()||null,precio:$('aPrecio').value.trim()||null,disponible_desde:$('aDesde').value||null};
   $('publicar').disabled=true;$('aNota').textContent='Publicando…';
   try{const r=await fetch(SB,{method:'POST',headers:{...SBH,Prefer:'return=minimal'},body:JSON.stringify(fila)});if(!r.ok)throw new Error(await r.text());
-    $('aNota').textContent='Publicada. Ya la ven todos los productores de la zona.';$('mTipo').value=fila.tipo;ajustar($('mTipo'));['aNombre','aContacto','aPrecio'].forEach(i=>$(i).value='');cargarMaquinas();
+    $('aNota').textContent='Publicada. Ya la ven todos los productores de la zona.';tipoSel='';document.querySelectorAll('#mChips .chip').forEach(x=>x.classList.toggle('activa',x.dataset.t===''));['aNombre','aContacto','aPrecio','aDetalle'].forEach(i=>$(i).value='');cargarMaquinas();
   }catch(e){$('aNota').textContent='No se pudo publicar ahora. Probá de nuevo.'}
   $('publicar').disabled=false;
 };
